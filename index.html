@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Shift & Goal OS</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#191919" />
+  <style>
+    /* 아래 코드는 기존과 동일 */
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Shift & Goal OS</title>
+  <style>
+    :root {
+      --bg-main: #191919; --bg-card: #202020; --bg-item: #262626;
+      --border: #333333; --text-main: #EBEBEB; --text-sub: #9B9B9B;
+      --blue: #2563EB; --orange: #EA580C; --red: #DC2626;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: var(--bg-main); color: var(--text-main); line-height: 1.5;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 16px 24px; }
+    
+    /* Sticky Top Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background-color: rgba(25, 25, 25, 0.92);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .title-area h1 { margin: 0; font-size: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .badge { font-size: 11px; background: #2A2A2A; padding: 3px 8px; border-radius: 12px; border: 1px solid #3D3D3D; color: #CCC; }
+    .date-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; color: var(--text-sub); }
+    
+    .time-pill {
+      font-size: 12px; font-weight: 700; color: #34D399;
+      background: rgba(16, 185, 129, 0.14); padding: 2px 9px; border-radius: 6px;
+      border: 1px solid rgba(52, 211, 153, 0.4); font-variant-numeric: tabular-nums;
+    }
+    .stat-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; }
+    .stat-urgent { background: rgba(234, 88, 12, 0.2); color: #FB923C; border: 1px solid rgba(251, 146, 60, 0.4); cursor: pointer; }
+    .stat-urgent.zero { background: #222; color: #777; border: 1px solid #333; font-weight: 500; }
+    .stat-today { background: rgba(37, 99, 235, 0.2); color: #93C5FD; border: 1px solid rgba(96, 165, 250, 0.4); }
+
+    button, .link-btn {
+      cursor: pointer; border: none; border-radius: 8px; font-family: inherit;
+      font-size: 13px; font-weight: 600; transition: 0.15s; touch-action: manipulation;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+    button:active, .link-btn:active { transform: scale(0.97); }
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mode-group { display: flex; background: var(--bg-card); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+    .mode-btn { padding: 8px 14px; background: transparent; color: var(--text-sub); }
+    .mode-btn.active-off { background: rgba(234, 88, 12, 0.25); color: #FB923C; border: 1px solid rgba(251, 146, 60, 0.4); }
+    .mode-btn.active-work { background: rgba(217, 119, 6, 0.25); color: #FBBF24; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .btn-tool { background: #262626; color: #E5E5E5; border: 1px solid #3D3D3D; padding: 8px 11px; font-size: 12px; }
+    .btn-tool:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-sync-ok { border-color: rgba(52, 211, 153, 0.5); color: #34D399; }
+    .btn-vocal { border-color: rgba(167, 139, 250, 0.45); color: #C4B5FD; background: rgba(124, 58, 237, 0.14); }
+    .btn-vocal:hover { background: rgba(124, 58, 237, 0.24); }
+    .btn-primary { background: var(--blue); color: white; padding: 8px 14px; }
+    .btn-secondary { background: #2A2A2A; color: #E5E5E5; border: 1px solid #3D3D3D; padding: 8px 12px; }
+    .btn-text { background: transparent; color: #60A5FA; padding: 4px 8px; text-decoration: underline; font-size: 12px; }
+    
+    .section { margin-top: 18px; }
+    .section-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .section-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    
+    /* 1. Annual Goals: 3 Category Columns */
+    .goal-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 780px) { .goal-grid-3 { grid-template-columns: 1fr; } }
+    .goal-cat-box {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; flex-direction: column;
+    }
+    .goal-cat-header {
+      font-size: 12px; font-weight: 700; padding-bottom: 6px; margin-bottom: 6px;
+      border-bottom: 1px solid #2D2D2D; display: flex; justify-content: space-between; align-items: center;
+    }
+    .goal-sub-item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      padding: 6px 8px; background: #252525; border: 1px solid #303030; border-radius: 7px; margin-bottom: 5px;
+    }
+    .goal-sub-item:last-child { margin-bottom: 0; }
+
+    /* 2. Weekly Goals: Flat 1, 2, 3 Numbered List */
+    .weekly-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; }
+    .weekly-item {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .num-badge {
+      width: 20px; height: 20px; border-radius: 5px; background: #2D3748; color: #93C5FD;
+      font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* 3. Inline Interactive Full Month Calendar */
+    .inline-cal-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .cal-dow-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 4px; }
+    .cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: #888; padding: 3px 0; }
+    .cal-dow.sun { color: #F87171; }
+    .cal-dow.sat { color: #60A5FA; }
+
+    .cal-week-row {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+      margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px solid #2A2A2A;
+    }
+    .cal-week-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+    .cal-cell {
+      background: #181818; border: 1px solid #2B2B2B; border-radius: 6px;
+      min-height: 66px; padding: 4px 0; display: flex; flex-direction: column; overflow: hidden;
+      cursor: pointer; transition: border-color 0.15s, background-color 0.15s;
+      user-select: none;
+    }
+    .cal-cell:hover, .cal-cell:active { border-color: #60A5FA; background: #22252A; }
+    .cal-cell.other-month { opacity: 0.38; }
+    .cal-cell.is-today { border: 1.5px solid #34D399; background: rgba(16, 185, 129, 0.08); }
+    .cal-cell.is-work-bg { background: rgba(59, 130, 246, 0.05); }
+
+    .cal-day-head { padding: 0 6px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+    .cal-day-num { font-weight: 700; font-size: 12px; }
+    .cal-day-num.sun { color: #F87171; }
+    .cal-day-num.sat { color: #60A5FA; }
+    .cal-add-hint { font-size: 10px; color: #777; }
+
+    .work-bar {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.38), rgba(59, 130, 246, 0.28));
+      border-top: 1px solid rgba(96, 165, 250, 0.45);
+      border-bottom: 1px solid rgba(96, 165, 250, 0.45);
+      color: #93C5FD; font-size: 10px; font-weight: 700;
+      padding: 1px 5px; margin-bottom: 2px; height: 17px;
+      display: flex; align-items: center; white-space: nowrap; overflow: hidden;
+    }
+    .work-bar.start { margin-left: 4px; border-left: 2px solid #60A5FA; border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+    .work-bar.end { margin-right: 4px; border-right: 1px solid rgba(96, 165, 250, 0.45); border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+    .work-bar.mid { margin-left: -1px; margin-right: -1px; }
+
+    /* Due Date Task Badge (Orange) & Google Calendar Event Badge (Emerald) */
+    .cal-event {
+      font-size: 10px; background: rgba(234, 88, 12, 0.28); color: #FDBA74;
+      padding: 1px 4px; margin: 1px 4px 0; border-radius: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cal-gcal-event {
+      font-size: 10px; background: rgba(16, 185, 129, 0.22); color: #6EE7B7;
+      border-left: 2px solid #10B981;
+      padding: 1px 4px; margin: 1px 4px 0; border-radius: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Schedule Memo Box */
+    .memo-card textarea {
+      min-height: 78px;
+      resize: vertical;
+      line-height: 1.55;
+      background: #161616;
+      border: 1px solid #323232;
+    }
+    .memo-card textarea:focus {
+      outline: none;
+      border-color: #60A5FA;
+    }
+    .memo-status {
+      font-size: 11px;
+      color: #34D399;
+      font-weight: 500;
+    }
+
+    .workspace { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 18px; }
+    @media (min-width: 860px) { .workspace { grid-template-columns: 360px 1fr; } }
+    
+    .task-item {
+      background: var(--bg-item); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .task-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; }
+    .task-checkbox { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--blue); cursor: pointer; flex-shrink: 0; }
+    .task-title { font-size: 14px; word-break: break-word; }
+    .task-done { text-decoration: line-through; color: #666; }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .tag { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #191919; border: 1px solid #383838; color: #BBB; }
+    .due-overdue { border-left: 4px solid #EF4444 !important; background: rgba(239, 68, 68, 0.14) !important; }
+    .due-today { border-left: 4px solid #F97316 !important; background: rgba(249, 115, 22, 0.14) !important; }
+    .due-soon { border-left: 4px solid #EAB308 !important; background: rgba(234, 179, 8, 0.10) !important; }
+    .badge-overdue { background: #DC2626; color: white; border: none; font-weight: 700; }
+    .badge-today { background: #EA580C; color: white; border: none; font-weight: 700; }
+    .badge-soon { background: rgba(234, 179, 8, 0.25); color: #FDE047; border-color: rgba(234, 179, 8, 0.5); }
+    .actions { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .mini-btn { padding: 5px 7px; font-size: 11px; border-radius: 5px; }
+    .btn-big { background: rgba(37, 99, 235, 0.25); color: #93C5FD; }
+    .btn-med { background: rgba(5, 150, 105, 0.25); color: #6EE7B7; }
+    .btn-sml { background: rgba(124, 58, 237, 0.25); color: #C4B5FD; }
+    .btn-icon { background: #1E1E1E; color: #AAA; padding: 4px 7px; font-size: 11px; }
+    .btn-gcal { background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid rgba(52, 211, 153, 0.35); padding: 4px 7px; font-size: 11px; }
+    
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; background: #161616; border: 1px solid #383838; color: white;
+      padding: 9px 10px; border-radius: 7px; font-size: 13px; font-family: inherit;
+    }
+    .form-row { display: flex; gap: 6px; margin-top: 8px; }
+    .prio-header { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; }
+    .prio-badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 5px; }
+    
+    .urgent-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 8px;
+    }
+    .urgent-thresh-ctrl {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #FDBA74;
+      background: rgba(0, 0, 0, 0.3); padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(251, 146, 60, 0.35);
+    }
+    .urgent-thresh-select {
+      width: auto; padding: 2px 6px; font-size: 11px; font-weight: 700; color: #FB923C;
+      background: #1C1917; border: 1px solid rgba(251, 146, 60, 0.45); border-radius: 4px;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      display: none; justify-content: center; align-items: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: var(--bg-card); border: 1px solid #444; border-radius: 12px; padding: 20px; width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; }
+
+    /* Routine Editor Modal Styles */
+    .rt-modal-box { max-width: 560px; }
+    .rt-section {
+      background: #1A1A1A; border: 1px solid #2E2E2E; border-radius: 10px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .rt-sec-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .rt-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .rt-group-label {
+      font-size: 11px; font-weight: 700; margin: 6px 0 2px;
+      padding: 2px 7px; border-radius: 4px; display: inline-block; align-self: flex-start;
+    }
+    .rt-group-label:first-child { margin-top: 0; }
+    .rt-group-Big { background: rgba(37, 99, 235, 0.22); color: #93C5FD; }
+    .rt-group-Medium { background: rgba(5, 150, 105, 0.22); color: #6EE7B7; }
+    .rt-group-Small { background: rgba(124, 58, 237, 0.22); color: #DDD6FE; }
+    .rt-row { display: flex; align-items: center; gap: 6px; }
+    .rt-row input[type="text"] { padding: 6px 9px; font-size: 12px; flex: 1; }
+    .rt-prio-sel {
+      width: 84px !important; padding: 6px 5px !important; font-size: 11px !important;
+      font-weight: 700; flex-shrink: 0; border-radius: 6px;
+    }
+    .rt-prio-sel.p-Big { background: rgba(37, 99, 235, 0.22); color: #93C5FD; border-color: rgba(96, 165, 250, 0.45); }
+    .rt-prio-sel.p-Medium { background: rgba(5, 150, 105, 0.22); color: #6EE7B7; border-color: rgba(52, 211, 153, 0.45); }
+    .rt-prio-sel.p-Small { background: rgba(124, 58, 237, 0.22); color: #DDD6FE; border-color: rgba(167, 139, 250, 0.45); }
+    .rt-add-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .rt-add-bar input[type="text"] { padding: 7px 9px; font-size: 12px; flex: 1; min-width: 150px; }
+    .rt-add-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+    /* Vocal Practice Modal Styles */
+    .vocal-modal-box { max-width: 560px; }
+    .vocal-modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .vocal-section { margin-bottom: 16px; }
+    .vocal-section:last-child { margin-bottom: 0; }
+    .vocal-sec-label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 700; margin-bottom: 6px;
+    }
+    .vocal-save-status { font-size: 11px; color: #34D399; font-weight: 500; }
+    .vocal-pin-area {
+      background: rgba(124, 58, 237, 0.08); border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 8px; padding: 10px;
+    }
+    .vocal-pin-area textarea {
+      background: #161616; border: 1px solid #353047; min-height: 82px; resize: vertical; line-height: 1.5;
+    }
+    .vocal-form-box {
+      background: #1A1A1A; border: 1px solid #303030; border-radius: 8px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .vocal-form-box textarea { resize: vertical; min-height: 54px; line-height: 1.45; }
+    .vocal-log-card {
+      background: var(--bg-item); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 8px; font-size: 13px;
+    }
+    .vocal-log-card:last-child { margin-bottom: 0; }
+    .vocal-log-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px; font-size: 11px; color: var(--text-sub);
+    }
+    .vocal-log-row { margin-top: 5px; line-height: 1.5; word-break: break-word; }
+    .v-badge {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      padding: 1px 6px; border-radius: 4px; margin-right: 6px; vertical-align: middle;
+    }
+    .v-badge-focus { background: rgba(37, 99, 235, 0.25); color: #93C5FD; }
+    .v-badge-worked { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; }
+    .v-badge-feel { background: rgba(234, 88, 12, 0.25); color: #FDBA74; }
+
+    .hidden { display: none !important; }
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #333; color: white; padding: 10px 18px; border-radius: 20px;
+      font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 200; display: none;
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast"></div>
+
+<script>
+const PRESET_FIREBASE_URL = "";
+const PRESET_SECRET_KEY = "";
+const STORAGE_KEY = "shift_os_v13";
+
+const T = {
+  shiftBadge: "사조 이교대",
+  offMode: "휴무일 실행판",
+  workMode: "근무일 15분 모드",
+  undoBtn: "되돌리기",
+  curTimePrefix: "현재시간",
+  annualTitle: "연간 핵심 목표",
+  addAnnual: "+ 연간 목표",
+  weeklyTitle: "주간 핵심 목표",
+  addWeekly: "+ 주간 목표",
+  routineZone: "원클릭 루틴 생성 구역",
+  editRoutine: "루틴 편집",
+  rtWorkBtn: "근무일 루틴 추가",
+  rtOffBtn: "휴무일 루틴 추가",
+  rtChoreBtn: "주간·집안일 세팅",
+  clearDone: "완료 정리",
+  patternTitle: "휴무 패턴 운영 가이드",
+  editGuide: "편집",
+  warehouse: "이번주 창고",
+  whSub: "생각날 때 일단 저장",
+  whPlaceholder: "+ 창고에 새 할 일 입력...",
+  noTag: "태그 없음",
+  catAsset: "자산/주거",
+  catHealth: "건강/운동",
+  catStudy: "자기계발/취미",
+  catChore: "집안일/용무",
+  addBtn: "추가",
+  addTodayBtn: "+ 오늘 할 일 추가",
+  urgentTitle: "마감 임박 / 기한 초과 최우선 알림",
+  bigTitle: "1️⃣ Big Thing (핵심 딥워크)",
+  medTitle: "2️⃣ Medium (루틴 & 일반)",
+  smlTitle: "3️⃣ Small (가벼운 습관)",
+  workBanner: "12시간 교대 근무일 모드입니다. 필수 루틴과 마감 임박 항목만 표시됩니다.",
+  workEssentialBadge: "근무필수",
+  emptyList: "항목 없음",
+  emptyWh: "창고가 비어 있습니다.",
+  emptyGoal: "등록된 목표 없음"
+};
+
+document.getElementById('root').innerHTML = `
+<div class="container">
+  <header>
+    <div class="title-area">
+      <h1>
+        🧭 To Do List & Shift OS 
+        <span class="badge" id="shift-phase-badge">${T.shiftBadge}</span>
+      </h1>
+      <div class="date-row">
+        <span id="today-date"></span>
+        <span class="time-pill" id="live-clock">${T.curTimePrefix} 00:00</span>
+        <span class="stat-pill stat-urgent" id="header-urgent-stat" title="클릭 시 마감임박 알림 기준 일수 설정">🚨 마감임박 0건</span>
+        <span class="stat-pill stat-today" id="header-today-stat">📋 오늘 할 일 0/0</span>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button type="button" id="btn-sync-modal" class="btn-tool" title="PC·모바일 실시간 동기화 설정">☁️ 동기화 미연결</button>
+      <button type="button" id="btn-vocal-modal" class="btn-tool btn-vocal" title="노래연습 주의사항 및 연습 기록 열기">🎤 노래연습</button>
+      <button type="button" id="btn-undo" class="btn-tool" disabled title="Ctrl+Z (실행 취소)">↩ ${T.undoBtn}</button>
+      <div class="mode-group">
+        <button type="button" id="btn-mode-off" class="mode-btn active-off">🔥 ${T.offMode}</button>
+        <button type="button" id="btn-mode-work" class="mode-btn">💼 ${T.workMode}</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. Annual Goals -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">🎯 ${T.annualTitle}</h2>
+      <button type="button" id="btn-add-annual" class="btn-text">${T.addAnnual}</button>
+    </div>
+    <div id="annual-goals-list" class="goal-grid-3"></div>
+  </section>
+
+  <!-- 2. Weekly Goals -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">📌 ${T.weeklyTitle}</h2>
+      <button type="button" id="btn-add-weekly" class="btn-text">${T.addWeekly}</button>
+    </div>
+    <div id="weekly-goals-list" class="weekly-list"></div>
+  </section>
+
+  <!-- 3. Interactive Full Month Calendar -->
+  <section class="section">
+    <div class="section-header">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <h2 class="section-title" id="inline-cal-title">🗓️ 2026년 11월</h2>
+        <div style="display:flex; gap:4px;">
+          <button type="button" id="cal-prev" class="btn-secondary" style="padding:3px 9px; font-size:12px;">◀</button>
+          <button type="button" id="cal-today" class="btn-secondary" style="padding:3px 9px; font-size:12px;">이번 달</button>
+          <button type="button" id="cal-next" class="btn-secondary" style="padding:3px 9px; font-size:12px;">▶</button>
+        </div>
+      </div>
+      <span style="font-size:11px; color:#93C5FD;">💼 파란 막대: 근무일 | 🟢 초록 배지: 구글 캘린더 일정 | 🟠 주황 배지: 마감 할 일</span>
+    </div>
+    <div class="inline-cal-card">
+      <div class="cal-dow-row">
+        <div class="cal-dow sun">일</div>
+        <div class="cal-dow">월</div>
+        <div class="cal-dow">화</div>
+        <div class="cal-dow">수</div>
+        <div class="cal-dow">목</div>
+        <div class="cal-dow">금</div>
+        <div class="cal-dow sat">토</div>
+      </div>
+      <div id="inline-cal-weeks"></div>
+    </div>
+  </section>
+
+  <!-- 3.5 Schedule Memo -->
+  <section class="section">
+    <div class="card memo-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="section-title">📝 스케줄 메모</span>
+        <span id="schedule-memo-status" class="memo-status"></span>
+      </div>
+      <textarea id="schedule-memo" placeholder="근무 교대 특이사항, 약속 세부 내용, 일정 관련 메모를 자유롭게 적어두세요... (자동 저장)"></textarea>
+    </div>
+  </section>
+
+  <!-- 4. One-Click Routines & Pattern Guide -->
+  <section class="section" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:12px;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="section-title">⚡ ${T.routineZone}</span>
+        <button type="button" id="btn-edit-routine" class="btn-text">${T.editRoutine}</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" id="btn-rt-work" class="btn-secondary">⚡ ${T.rtWorkBtn}</button>
+        <button type="button" id="btn-rt-off" class="btn-secondary">🔥 ${T.rtOffBtn}</button>
+        <button type="button" id="btn-rt-chores" class="btn-secondary">🗓️ ${T.rtChoreBtn}</button>
+        <button type="button" id="btn-clear-done" class="btn-secondary" style="color:#F87171;">${T.clearDone}</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; flex-wrap:wrap;">
+        <span class="section-title">📅 ${T.patternTitle}</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <select id="pattern-select" style="width:auto; padding:4px 8px; font-size:12px;"></select>
+          <button type="button" id="btn-edit-guide" class="btn-text" style="padding:2px 4px;">${T.editGuide}</button>
+        </div>
+      </div>
+      <div id="pattern-desc" style="font-size:12px; color:#AAA; line-height:1.45;"></div>
+    </div>
+  </section>
+
+  <!-- 5. Main Workspace -->
+  <div class="workspace">
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title">📥 ${T.warehouse} (<span id="wh-count">0</span>)</span>
+        <span style="font-size:11px; color:#888;">${T.whSub}</span>
+      </div>
+
+      <form id="wh-form" style="background:#161616; padding:10px; border-radius:8px; border:1px solid #2E2E2E; margin-bottom:12px;">
+        <input type="text" id="wh-input" placeholder="${T.whPlaceholder}" required />
+        <div class="form-row">
+          <input type="date" id="wh-date" />
+          <select id="wh-cat">
+            <option value="">${T.noTag}</option>
+            <option value="${T.catAsset}">${T.catAsset}</option>
+            <option value="${T.catHealth}">${T.catHealth}</option>
+            <option value="${T.catStudy}">${T.catStudy}</option>
+            <option value="${T.catChore}">${T.catChore}</option>
+          </select>
+          <button type="submit" class="btn-primary" style="flex-shrink:0;">${T.addBtn}</button>
+        </div>
+      </form>
+      <div id="wh-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-header" style="padding-bottom:10px; border-bottom:1px solid var(--border);">
+        <h2 class="section-title" id="board-heading">🔥 ${T.offMode} (<span id="today-count">0/0</span>)</h2>
+        <button type="button" id="btn-add-today" class="btn-primary">${T.addTodayBtn}</button>
+      </div>
+
+      <div id="urgent-box" class="hidden" style="margin-top:12px; padding:10px; background:rgba(234,88,12,0.08); border:1px solid rgba(234,88,12,0.35); border-radius:8px;">
+        <div class="urgent-header">
+          <span style="font-size:12px; font-weight:700; color:#FB923C;">🚨 ${T.urgentTitle}</span>
+          <div class="urgent-thresh-ctrl">
+            <span>알림 기준:</span>
+            <select id="urgent-days-select" class="urgent-thresh-select">
+              <option value="1">D-1 이내</option>
+              <option value="3">D-3 이내</option>
+              <option value="5">D-5 이내</option>
+              <option value="7">D-7 이내 (기본)</option>
+              <option value="14">D-14 이내</option>
+              <option value="30">D-30 이내</option>
+              <option value="custom">직접 입력...</option>
+            </select>
+          </div>
+        </div>
+        <div id="urgent-list"></div>
+      </div>
+
+      <div id="view-off">
+        <div class="prio-header">
+          <span class="prio-badge" style="background:#1E3A8A; color:#93C5FD;">${T.bigTitle}</span>
+          <span id="cnt-big" style="font-size:12px; color:#888;">0</span>
+        </div>
+        <div id="list-big"></div>
+
+        <div class="prio-header">
+          <span class="prio-badge" style="background:#064E3B; color:#6EE7B7;">${T.medTitle}</span>
+          <span id="cnt-medium" style="font-size:12px; color:#888;">0</span>
+        </div>
+        <div id="list-medium"></div>
+
+        <div class="prio-header">
+          <span class="prio-badge" style="background:#4C1D95; color:#DDD6FE;">${T.smlTitle}</span>
+          <span id="cnt-small" style="font-size:12px; color:#888;">0</span>
+        </div>
+        <div id="list-small"></div>
+      </div>
+
+      <div id="view-work" class="hidden" style="margin-top:12px;">
+        <div style="font-size:12px; color:#FBBF24; background:rgba(217,119,6,0.12); padding:10px; border-radius:8px; margin-bottom:12px;">
+          💼 ${T.workBanner}
+        </div>
+        <div id="list-work"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Vocal Practice Modal -->
+<div id="modal-vocal" class="modal-backdrop">
+  <div class="modal-box vocal-modal-box">
+    <div class="vocal-modal-head">
+      <h3 style="margin:0; font-size:16px; color:#E9D5FF;">🎤 노래연습 주의사항 &amp; 기록</h3>
+      <button type="button" class="btn-icon" onclick="closeModals()" style="font-size:14px;">✕</button>
+    </div>
+
+    <div class="vocal-section vocal-pin-area">
+      <div class="vocal-sec-label">
+        <span style="color:#C4B5FD;">📌 연습 전 필수 주의사항 (상단 고정)</span>
+        <span id="vocal-save-status" class="vocal-save-status"></span>
+      </div>
+      <textarea id="vocal-precautions" placeholder="예: 1. 고음에서 턱 들지 않기&#10;2. 호흡 먼저 뱉고 소리 얹기&#10;3. 목 조임 느껴지면 바로 립트릴로 풀기"></textarea>
+    </div>
+
+    <div class="vocal-section">
+      <div class="vocal-sec-label">
+        <span id="vocal-form-title" style="color:#93C5FD;">✏️ 새 연습 기록 남기기</span>
+        <button type="button" id="btn-vocal-cancel-edit" class="btn-text hidden" style="padding:0; color:#F87171;">수정 취소</button>
+      </div>
+      <form id="form-vocal-log" class="vocal-form-box">
+        <input type="hidden" id="vocal-edit-id" />
+        <div style="display:grid; grid-template-columns: 140px 1fr; gap:6px;">
+          <input type="date" id="vocal-date" />
+          <input type="text" id="vocal-focus" placeholder="중점 연습 부분 (예: 브릿지 믹스보이스 전환)" />
+        </div>
+        <textarea id="vocal-worked" placeholder="연습이 잘 되었던 방법 / 감각 (예: '우' 발음으로 먼저 길 찾고 가사 입히니 편했음)"></textarea>
+        <textarea id="vocal-feeling" placeholder="느낀 점 / 다음 연습 때 체크할 것"></textarea>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="submit" id="btn-vocal-submit" class="btn-primary" style="width:100%;">기록 저장</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="vocal-section">
+      <div class="vocal-sec-label">
+        <span style="color:#D4D4D4;">🗂️ 지난 연습 기록 (<span id="vocal-log-count">0</span>)</span>
+      </div>
+      <div id="vocal-log-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase Cloud Sync Modal -->
+<div id="modal-sync" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">☁️ PC · 모바일 실시간 클라우드 동기화</h3>
+    <p style="font-size:12px; color:#AAA; line-height:1.5; margin-bottom:12px;">
+      Firebase Database URL과 비밀 키를 연결하면 할 일, 스케줄 메모, 구글 캘린더 일정, 노래연습 기록이 모두 동기화됩니다.
+    </p>
+    <form id="form-sync">
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12px; color:#60A5FA; font-weight:700;">1. Firebase Database URL</label>
+        <input type="text" id="sync-fb-url" placeholder="https://프로젝트명-default-rtdb.firebaseio.com" style="margin-top:4px;" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12px; color:#34D399; font-weight:700;">2. 나만의 비밀 키 (암호 역할)</label>
+        <input type="password" id="sync-secret-key" placeholder="예: jeho_private_2026" style="margin-top:4px;" />
+      </div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-top:16px;">
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btn-force-pull" class="btn-secondary" style="font-size:11px;">클라우드 불러오기</button>
+          <button type="button" id="btn-force-push" class="btn-secondary" style="font-size:11px; color:#FBBF24;">현재 화면 덮어쓰기</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-secondary" onclick="closeModals()">닫기</button>
+          <button type="submit" class="btn-primary">연결</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Urgent Days Custom Modal -->
+<div id="modal-urgent-days" class="modal-backdrop">
+  <div class="modal-box" style="max-width:340px;">
+    <h3 style="margin-top:0;">🚨 마감임박 알림 기준 일수 설정</h3>
+    <form id="form-urgent-days">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:13px; font-weight:700;">D -</span>
+        <input type="number" id="custom-urgent-input" min="0" max="365" required />
+        <span style="font-size:13px;">일 이내</span>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" class="btn-secondary" onclick="closeModals()">취소</button>
+        <button type="submit" class="btn-primary">적용</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Guide Edit Modal -->
+<div id="modal-guide" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">📅 휴무 패턴 운영 가이드 편집</h3>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:12px; color:#60A5FA; font-weight:700;">⚡ 4일 휴무 주 운영 전략</label>
+      <textarea id="guide-txt-4day" rows="3" style="margin-top:4px;"></textarea>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:12px; color:#34D399; font-weight:700;">🔋 3일 휴무 주 운영 전략</label>
+      <textarea id="guide-txt-3day" rows="3" style="margin-top:4px;"></textarea>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:12px; color:#FBBF24; font-weight:700;">🔄 16주차 전환 주 운영 전략</label>
+      <textarea id="guide-txt-trans" rows="3" style="margin-top:4px;"></textarea>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+      <button type="button" class="btn-secondary" onclick="closeModals()">취소</button>
+      <button type="button" id="btn-save-guide" class="btn-primary">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Task Modal -->
+<div id="modal-task" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 id="modal-task-heading" style="margin-top:0;">할 일 설정</h3>
+    <form id="form-task">
+      <input type="hidden" id="edit-id" />
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12px; color:#AAA;">할 일 내용</label>
+        <input type="text" id="edit-title" required style="margin-top:4px;" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+        <div>
+          <label style="font-size:12px; color:#AAA;">위치</label>
+          <select id="edit-status" style="margin-top:4px;">
+            <option value="today">🔥 오늘 실행판</option>
+            <option value="warehouse">📥 이번주 창고</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px; color:#AAA;">우선순위</label>
+          <select id="edit-priority" style="margin-top:4px;">
+            <option value="big">1️⃣ Big Thing</option>
+            <option value="medium">2️⃣ Medium</option>
+            <option value="small">3️⃣ Small</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+        <div>
+          <label style="font-size:12px; color:#AAA;">듀데이트 (마감일)</label>
+          <input type="date" id="edit-due" style="margin-top:4px;" />
+        </div>
+        <div>
+          <label style="font-size:12px; color:#AAA;">카테고리</label>
+          <select id="edit-cat" style="margin-top:4px;">
+            <option value="">없음</option>
+            <option value="${T.catAsset}">${T.catAsset}</option>
+            <option value="${T.catHealth}">${T.catHealth}</option>
+            <option value="${T.catStudy}">${T.catStudy}</option>
+            <option value="${T.catChore}">${T.catChore}</option>
+          </select>
+        </div>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin:12px 0;">
+        <input type="checkbox" id="edit-work-ess" style="width:16px; height:16px;" />
+        💼 근무일 15분 모드에도 표시
+      </label>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" class="btn-secondary" onclick="closeModals()">취소</button>
+        <button type="submit" class="btn-primary">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Annual Goal Modal -->
+<div id="modal-annual-goal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">🎯 연간 목표 추가</h3>
+    <form id="form-annual-goal">
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12px; color:#AAA;">카테고리 (그룹)</label>
+        <select id="ag-cat" style="margin-top:4px;">
+          <option value="${T.catAsset}">${T.catAsset}</option>
+          <option value="${T.catHealth}">${T.catHealth}</option>
+          <option value="${T.catStudy}">${T.catStudy}</option>
+        </select>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12px; color:#AAA;">목표 내용</label>
+        <input type="text" id="ag-text" required style="margin-top:4px;" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" class="btn-secondary" onclick="closeModals()">닫기</button>
+        <button type="submit" class="btn-primary">추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Weekly Goal Modal -->
+<div id="modal-weekly-goal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">📌 주간 핵심 목표 추가</h3>
+    <form id="form-weekly-goal">
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12px; color:#AAA;">이번 주 핵심 목표 내용</label>
+        <input type="text" id="wg-text" required placeholder="예: 쉬는 날 오전에 오픽·공조전기 딥워크 끝내기" style="margin-top:4px;" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" class="btn-secondary" onclick="closeModals()">닫기</button>
+        <button type="submit" class="btn-primary">추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Routine Modal (Interactive List Editor) -->
+<div id="modal-routine" class="modal-backdrop">
+  <div class="modal-box rt-modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="margin:0;">원클릭 루틴 템플릿 수정</h3>
+      <button type="button" class="btn-icon" onclick="closeModals()" style="font-size:14px;">✕</button>
+    </div>
+
+    <!-- 1. 근무일 루틴 -->
+    <div class="rt-section">
+      <div class="rt-sec-title" style="color:#FBBF24;"><span>⚡ 근무일 루틴</span></div>
+      <div id="rt-list-work" class="rt-list"></div>
+      <div class="rt-add-bar">
+        <input type="text" id="rt-add-work-input" placeholder="새 근무일 루틴 입력..." />
+        <button type="button" class="btn-secondary mini-btn" data-action="rt-add-work" style="padding:7px 12px;">+ 추가</button>
+      </div>
+    </div>
+
+    <!-- 2. 휴무일 루틴 (중요도별 자동 그룹핑) -->
+    <div class="rt-section">
+      <div class="rt-sec-title" style="color:#FB923C;">
+        <span>🔥 휴무일 루틴</span>
+        <span style="font-size:11px; color:#888; font-weight:500;">중요도별 자동 그룹핑</span>
+      </div>
+      <div id="rt-list-off" class="rt-list"></div>
+      <div class="rt-add-bar">
+        <input type="text" id="rt-add-off-input" placeholder="새 휴무일 루틴 입력 후 중요도 클릭..." />
+        <div class="rt-add-btns">
+          <button type="button" class="mini-btn btn-big" data-action="rt-add-off" data-prio="Big" style="padding:7px 9px;">+ Big</button>
+          <button type="button" class="mini-btn btn-med" data-action="rt-add-off" data-prio="Medium" style="padding:7px 9px;">+ Med</button>
+          <button type="button" class="mini-btn btn-sml" data-action="rt-add-off" data-prio="Small" style="padding:7px 9px;">+ Sml</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 주간 고정·집안일 세팅 -->
+    <div class="rt-section">
+      <div class="rt-sec-title" style="color:#60A5FA;"><span>🗓️ 주간 고정·집안일 세팅</span></div>
+      <div id="rt-list-chores" class="rt-list"></div>
+      <div class="rt-add-bar">
+        <input type="text" id="rt-add-chores-input" placeholder="새 주간·집안일 루틴 입력..." />
+        <button type="button" class="btn-secondary mini-btn" data-action="rt-add-chores" style="padding:7px 12px;">+ 추가</button>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button type="button" class="btn-secondary" onclick="closeModals()">취소</button>
+      <button type="button" id="btn-save-rt" class="btn-primary">저장</button>
+    </div>
+  </div>
+</div>
+`;
+
+// --- 4-Team 2-Shift Workday Calculator ---
+function isWorkDayForDate(targetDate) {
+  const anchorSun = new Date(2026, 9, 18);
+  anchorSun.setHours(0, 0, 0, 0);
+  const d = new Date(targetDate);
+  d.setHours(0, 0, 0, 0);
+
+  const diffDays = Math.floor((d - anchorSun) / 86400000);
+  const diffWeeks = Math.floor(diffDays / 7);
+  const cycleIndex = ((diffWeeks % 32) + 32) % 32;
+  const dow = d.getDay();
+  const isOddWeek = (((diffWeeks % 2) + 2) % 2 === 1);
+
+  if (cycleIndex < 15) {
+    if (dow === 4 || dow === 5 || dow === 6) return true;
+    if (dow === 3 && isOddWeek) return true;
+    return false;
+  } else if (cycleIndex === 15) {
+    return (dow === 2 || dow === 3 || dow === 4);
+  } else if (cycleIndex < 31) {
+    if (dow === 0 || dow === 1 || dow === 2) return true;
+    if (dow === 3 && isOddWeek) return true;
+    return false;
+  } else {
+    return (dow === 0 || dow === 1 || dow === 5 || dow === 6);
+  }
+}
+
+function getShiftCycleInfo() {
+  const anchorSun = new Date(2026, 9, 18);
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const diffWeeks = Math.floor((now - anchorSun) / (7 * 86400000));
+  const cycleIndex = ((diffWeeks % 32) + 32) % 32;
+  const isFourDayWeek = (((diffWeeks % 2) + 2) % 2 === 0);
+  const autoPattern = isFourDayWeek ? '4day' : '3day';
+
+  if (cycleIndex < 15) {
+    return {
+      badgeText: `목~토 근무 · 16주 중 ${cycleIndex + 1}주차 (${isFourDayWeek ? '4일 휴무주' : '3일 휴무주'})`,
+      autoPattern,
+      options: [
+        { val: '4day', label: '4일 휴무 주 (일·월·화·수)' },
+        { val: '3day', label: '3일 휴무 주 (일·월·화)' }
+      ]
+    };
+  } else if (cycleIndex === 15) {
+    return {
+      badgeText: `화·수·목 근무 · 16주차 전환주`,
+      autoPattern: 'trans',
+      options: [{ val: 'trans', label: '16주 전환 주 (일·월, 금·토 휴무)' }]
+    };
+  } else if (cycleIndex < 31) {
+    const w = cycleIndex - 15;
+    return {
+      badgeText: `일~화 근무 · 16주 중 ${w}주차 (${isFourDayWeek ? '4일 휴무주' : '3일 휴무주'})`,
+      autoPattern,
+      options: [
+        { val: '4day', label: '4일 휴무 주 (수·목·금·토)' },
+        { val: '3day', label: '3일 휴무 주 (목·금·토)' }
+      ]
+    };
+  } else {
+    return {
+      badgeText: `일·월, 금·토 근무 · 16주차 전환주`,
+      autoPattern: 'trans',
+      options: [{ val: 'trans', label: '16주 전환 주 (화·수·목 휴무)' }]
+    };
+  }
+}
+
+function getCurrentSundayKey() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - d.getDay());
+  return d.toISOString().split('T')[0];
+}
+
+function getTodayDateKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function escapeHTML(str) {
+  return String(str || '').replace(/[&<>"']/g, (m) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+const INITIAL_STATE = {
+  mode: isWorkDayForDate(new Date()) ? 'work' : 'off',
+  lastAutoModeDate: '',
+  pattern: '4day', lastAutoSunday: '',
+  urgentDays: 7,
+  updatedAt: 0,
+  scheduleMemo: '',
+  guideTexts: {
+    '4day': '⚡ [빅 프로젝트 & 처리 주간] 미뤄둔 큰 일(서류, 임장, 대청소, 병원·관공서) 집중 처리 / 휴무 마지막 날은 출근 대비 수면 리듬 당기기',
+    '3day': '🔋 [루틴 유지 & 회복 주간] 새 일 벌이지 않고 기존 운동·취미 루틴 + 충분한 휴식에 집중',
+    'trans': '🔄 [16주차 리듬 전환 과도기] 목표치 50% 축소, 평일 낮 개인 용무만 가볍게 처리'
+  },
+  annualGoals: [
+    { id: 'ag1', category: T.catAsset, text: '재개발, 갈아타기 꾸준히 알아보기 + 주식시장에서 떠나지 않기', done: false },
+    { id: 'ag2', category: T.catAsset, text: '주식 강의 들어보기', done: false },
+    { id: 'ag3', category: T.catHealth, text: '일주일에 3회 헬스 + 탁구 일주일에 1번은 꼭 하기', done: false },
+    { id: 'ag4', category: T.catHealth, text: '탁구 자세 연습하기', done: false },
+    { id: 'ag5', category: T.catHealth, text: '일본어 JLPT 4급 따기', done: false },
+    { id: 'ag6', category: T.catStudy, text: '공조냉동+전기기사 취득 / 오픽 IH 목표로 쉬는 날에 1시간씩 공부', done: false }
+  ],
+  weeklyGoals: [
+    { id: 'wg1', text: '쉬는 날 오전에 큰 일들(오픽, 공조/전기) 먼저 치우기', done: false },
+    { id: 'wg2', text: '주 3회 헬스 + 화요일 탁구 레슨 빠지지 않기', done: false },
+    { id: 'wg3', text: '이번주 창고에 쌓인 항목들 우선순위 배분해 처리하기', done: false }
+  ],
+  routines: {
+    work: [
+      '영양제 복용 (유산균, 크레아틴)',
+      '시황 확인',
+      '듀오링고',
+      '[수·금 해당 시] 퇴근 후 헬스 1시간',
+      '옷 정리하기 + 내일 입을 옷 챙기기'
+    ],
+    off: [
+      '[Big] 오픽',
+      '[Big] 공조/전기 공부 (오전 집중 딥워크)',
+      '[Big] 아침에 미국주식 시황확인 + 국장/미장 확인',
+      '[Medium] 영어 회화 공부 (제미나이 30분)',
+      '[Medium] 듀오링고',
+      '[Medium] [수·금 해당 시] 퇴근 후 헬스 1시간',
+      '[Small] 책 읽기',
+      '[Small] 영양제 복용 (유산균, 크레아틴)'
+    ],
+    chores: [
+      '[일] 뭐 먹을 지 정해놓기 + 냉장고 정리 + 장보기 리스트',
+      '[주 1회] 빨래 & 방 청소 끝내기',
+      '[화] 오전 10:30 탁구 레슨 (오전 앵커)',
+      '[월] 헬스 + 오후 3~4시 탁구 연습'
+    ]
+  },
+  tasks: [
+    { id: 'w1', title: '간수치 체크', status: 'warehouse', priority: 'medium', dueDate: '', category: T.catHealth, workEssential: false, done: false },
+    { id: 'w2', title: '벽 고치기 위해 숨고 3명 연락 돌려보기', status: 'warehouse', priority: 'medium', dueDate: '', category: T.catChore, workEssential: false, done: false },
+    { id: 'w3', title: '프로포즈 할 악세사리 알아보기', status: 'warehouse', priority: 'big', dueDate: '', category: '', workEssential: false, done: false },
+    { id: 'w4', title: '자본주의 영상 보기', status: 'warehouse', priority: 'small', dueDate: '', category: T.catStudy, workEssential: false, done: false },
+    { id: 'w5', title: '목걸이 확인 / 까르띠에, 타파니 2개 문의 남겨놓기', status: 'warehouse', priority: 'medium', dueDate: '', category: '', workEssential: false, done: false },
+    { id: 'w6', title: '장보기(생크림)', status: 'warehouse', priority: 'small', dueDate: '', category: T.catChore, workEssential: false, done: false },
+    { id: 'w7', title: '일배책 예진 가입?', status: 'warehouse', priority: 'medium', dueDate: '', category: T.catAsset, workEssential: false, done: false },
+    { id: 'w8', title: '집주인 LED 등 교체 연락', status: 'warehouse', priority: 'small', dueDate: '', category: T.catChore, workEssential: false, done: false },
+    { id: 'w9', title: '차량용 거치대 구매하기', status: 'warehouse', priority: 'small', dueDate: '', category: '', workEssential: false, done: false },
+    { id: 'w10', title: '재개발 강의듣기 (법무법인 사이트)', status: 'warehouse', priority: 'big', dueDate: '', category: T.catAsset, workEssential: false, done: false },
+    { id: 'w11', title: '[월] 검사받기', status: 'warehouse', priority: 'big', dueDate: '', category: T.catHealth, workEssential: false, done: false },
+    { id: 'w12', title: 'cic 강의', status: 'warehouse', priority: 'medium', dueDate: '', category: T.catStudy, workEssential: false, done: false },
+    { id: 't4', title: '공조/전기 공부 (오전 집중 딥워크)', status: 'today', priority: 'big', dueDate: '', category: T.catStudy, workEssential: false, done: false },
+    { id: 't5', title: '시황 확인', status: 'today', priority: 'big', dueDate: '', category: T.catAsset, workEssential: true, done: false }
+  ],
+  vocalPractice: {
+    precautions: '',
+    logs: []
+  }
+};
+
+function ensureVocalState() {
+  if (!state.vocalPractice || typeof state.vocalPractice !== 'object') {
+    state.vocalPractice = { precautions: '', logs: [] };
+  }
+  if (typeof state.vocalPractice.precautions !== 'string') {
+    state.vocalPractice.precautions = '';
+  }
+  if (!Array.isArray(state.vocalPractice.logs)) {
+    state.vocalPractice.logs = [];
+  }
+  return state.vocalPractice;
+}
+
+let state = INITIAL_STATE;
+let gcalEvents = [];
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) state = { ...INITIAL_STATE, ...JSON.parse(saved) };
+  ensureVocalState();
+  const savedGcal = localStorage.getItem(STORAGE_KEY + '_gcal');
+  if (savedGcal) gcalEvents = JSON.parse(savedGcal);
+} catch (e) {}
+
+// --- Firebase REST Sync Engine ---
+let syncConfig = {
+  url: PRESET_FIREBASE_URL || localStorage.getItem('fb_sync_url') || '',
+  secret: PRESET_SECRET_KEY || localStorage.getItem('fb_sync_secret') || ''
+};
+
+function getBaseVaultUrl() {
+  if (!syncConfig.url || !syncConfig.secret) return null;
+  const cleanUrl = syncConfig.url.replace(/\/+$/, '');
+  const cleanKey = syncConfig.secret.replace(/[^a-zA-Z0-9_-]/g, '_');
+  return `${cleanUrl}/private_vault/${cleanKey}`;
+}
+
+let isInitialPullDone = !getBaseVaultUrl();
+
+function updateSyncButtonUI(status) {
+  const btn = document.getElementById('btn-sync-modal');
+  if (!btn) return;
+  if (!getBaseVaultUrl()) {
+    btn.className = 'btn-tool';
+    btn.textContent = '☁️ 동기화 미연결';
+  } else if (status === 'syncing') {
+    btn.className = 'btn-tool btn-sync-ok';
+    btn.textContent = '🔄 동기화 중...';
+  } else if (status === 'error') {
+    btn.className = 'btn-tool';
+    btn.style.color = '#F87171';
+    btn.textContent = '⚠️ 동기화 오류';
+  } else {
+    btn.className = 'btn-tool btn-sync-ok';
+    btn.style.color = '';
+    btn.textContent = '☁️ 동기화됨';
+  }
+}
+
+async function pushToCloud(force = false) {
+  const base = getBaseVaultUrl();
+  if (!base || (!isInitialPullDone && !force)) return;
+  updateSyncButtonUI('syncing');
+  try {
+    const res = await fetch(`${base}/app_state.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    updateSyncButtonUI('ok');
+  } catch (err) {
+    updateSyncButtonUI('error');
+  }
+}
+
+async function pullFromCloud(silent = true, forceOverwriteLocal = false) {
+  const base = getBaseVaultUrl();
+  if (!base) return;
+  if (!silent) updateSyncButtonUI('syncing');
+  try {
+    const res = await fetch(`${base}.json`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const vaultData = await res.json();
+    let needsRender = false;
+
+    if (vaultData && typeof vaultData === 'object') {
+      if (Array.isArray(vaultData.gcal_events)) {
+        gcalEvents = vaultData.gcal_events;
+        localStorage.setItem(STORAGE_KEY + '_gcal', JSON.stringify(gcalEvents));
+        needsRender = true;
+      }
+
+      const cloudState = vaultData.app_state || (vaultData.tasks ? vaultData : null);
+      if (cloudState && (forceOverwriteLocal || (cloudState.updatedAt || 0) > (state.updatedAt || 0))) {
+        state = { ...INITIAL_STATE, ...cloudState };
+        ensureVocalState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        needsRender = true;
+        if (!silent) showToast('☁️ 클라우드에서 최신 데이터를 불러왔습니다.');
+      } else if (!silent && !forceOverwriteLocal) {
+        isInitialPullDone = true;
+        await pushToCloud(true);
+        showToast('☁️ 현재 기기 데이터를 클라우드에 업로드했습니다.');
+      }
+    } else if (!silent && !forceOverwriteLocal) {
+      isInitialPullDone = true;
+      await pushToCloud(true);
+      showToast('☁️ 클라우드 DB 연결 및 초기 업로드 완료!');
+    }
+
+    isInitialPullDone = true;
+    if (needsRender) render();
+    updateSyncButtonUI('ok');
+  } catch (err) {
+    updateSyncButtonUI('error');
+    if (!silent) alert('Firebase 연결 실패: DB 주소와 보안 규칙을 확인해주세요.');
+  }
+}
+
+setInterval(() => { if (!document.hidden) pullFromCloud(true); }, 8000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pullFromCloud(true); });
+
+function save(skipCloud = false) {
+  state.updatedAt = Date.now();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (!skipCloud) pushToCloud();
+}
+
+function syncSundayPattern() {
+  const sunKey = getCurrentSundayKey();
+  const cycleInfo = getShiftCycleInfo();
+  if (state.lastAutoSunday !== sunKey) {
+    state.pattern = cycleInfo.autoPattern;
+    state.lastAutoSunday = sunKey;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+}
+
+// --- Auto Work/Off Mode by Today's Shift ---
+function syncAutoWorkOffMode() {
+  const todayKey = getTodayDateKey();
+  if (state.lastAutoModeDate !== todayKey) {
+    state.mode = isWorkDayForDate(new Date()) ? 'work' : 'off';
+    state.lastAutoModeDate = todayKey;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    return true;
+  }
+  return false;
+}
+
+let undoStack = [];
+function pushHistory() {
+  undoStack.push(JSON.stringify(state));
+  if (undoStack.length > 20) undoStack.shift();
+  updateUndoButton();
+}
+function undo() {
+  if (undoStack.length === 0) return;
+  state = JSON.parse(undoStack.pop());
+  ensureVocalState();
+  save(); render(); updateUndoButton();
+  showToast('↩ 이전 상태로 되돌렸습니다.');
+}
+function updateUndoButton() {
+  const btn = document.getElementById('btn-undo');
+  if (btn) btn.disabled = undoStack.length === 0;
+}
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA') { e.preventDefault(); undo(); }
+  }
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2200);
+}
+
+// --- Schedule Memo Auto-Save ---
+let memoSaveTimer = null;
+
+function flushScheduleMemoSave() {
+  if (memoSaveTimer) {
+    clearTimeout(memoSaveTimer);
+    memoSaveTimer = null;
+    const el = document.getElementById('schedule-memo');
+    if (el && (state.scheduleMemo || '') !== el.value) {
+      state.scheduleMemo = el.value;
+      save();
+    }
+    const st = document.getElementById('schedule-memo-status');
+    if (st) st.textContent = '✓ 저장됨';
+  }
+}
+
+// --- Interactive Routine Editor Logic (Priority Grouping) ---
+let rtDraft = { work: [], off: [], chores: [] };
+const PRIO_ORDER = { Big: 0, Medium: 1, Small: 2 };
+
+function parseOffRoutineItem(raw) {
+  const s = String(raw || '').trim();
+  if (s.startsWith('[Big]')) return { prio: 'Big', text: s.replace(/^\[Big\]\s*/, '').trim() };
+  if (s.startsWith('[Medium]')) return { prio: 'Medium', text: s.replace(/^\[Medium\]\s*/, '').trim() };
+  if (s.startsWith('[Small]')) return { prio: 'Small', text: s.replace(/^\[Small\]\s*/, '').trim() };
+  return { prio: 'Medium', text: s };
+}
+
+function sortOffRoutineItems(items) {
+  return [...items].sort((a, b) => (PRIO_ORDER[a.prio] ?? 1) - (PRIO_ORDER[b.prio] ?? 1));
+}
+
+function openRoutineModal() {
+  rtDraft = {
+    work: [...(state.routines.work || [])],
+    off: sortOffRoutineItems((state.routines.off || []).map(parseOffRoutineItem)),
+    chores: [...(state.routines.chores || [])]
+  };
+  document.getElementById('rt-add-work-input').value = '';
+  document.getElementById('rt-add-off-input').value = '';
+  document.getElementById('rt-add-chores-input').value = '';
+  renderRoutineModalLists();
+  document.getElementById('modal-routine').classList.add('open');
+}
+
+function renderRoutineModalLists() {
+  const emptyMsg = '<div style="font-size:11px; color:#666; padding:4px 2px;">등록된 루틴이 없습니다.</div>';
+
+  document.getElementById('rt-list-work').innerHTML = rtDraft.work.length
+    ? rtDraft.work.map((txt, i) => `
+        <div class="rt-row">
+          <input type="text" value="${escapeHTML(txt)}" data-rt-edit="work" data-idx="${i}" />
+          <button type="button" class="mini-btn btn-icon" data-action="rt-del" data-type="work" data-idx="${i}">✕</button>
+        </div>
+      `).join('')
+    : emptyMsg;
+
+  rtDraft.off = sortOffRoutineItems(rtDraft.off);
+  const offGroups = [
+    { key: 'Big', label: '1️⃣ Big Thing' },
+    { key: 'Medium', label: '2️⃣ Medium' },
+    { key: 'Small', label: '3️⃣ Small' }
+  ];
+
+  if (!rtDraft.off.length) {
+    document.getElementById('rt-list-off').innerHTML = emptyMsg;
+  } else {
+    let offHtml = '';
+    offGroups.forEach(grp => {
+      const grouped = rtDraft.off
+        .map((item, idx) => ({ item, idx }))
+        .filter(x => x.item.prio === grp.key);
+      if (!grouped.length) return;
+      offHtml += `<div class="rt-group-label rt-group-${grp.key}">${grp.label} (${grouped.length})</div>`;
+      offHtml += grouped.map(({ item, idx }) => `
+        <div class="rt-row">
+          <select class="rt-prio-sel p-${item.prio}" data-rt-prio="${idx}">
+            <option value="Big" ${item.prio === 'Big' ? 'selected' : ''}>Big</option>
+            <option value="Medium" ${item.prio === 'Medium' ? 'selected' : ''}>Medium</option>
+            <option value="Small" ${item.prio === 'Small' ? 'selected' : ''}>Small</option>
+          </select>
+          <input type="text" value="${escapeHTML(item.text)}" data-rt-edit="off" data-idx="${idx}" />
+          <button type="button" class="mini-btn btn-icon" data-action="rt-del" data-type="off" data-idx="${idx}">✕</button>
+        </div>
+      `).join('');
+    });
+    document.getElementById('rt-list-off').innerHTML = offHtml;
+  }
+
+  document.getElementById('rt-list-chores').innerHTML = rtDraft.chores.length
+    ? rtDraft.chores.map((txt, i) => `
+        <div class="rt-row">
+          <input type="text" value="${escapeHTML(txt)}" data-rt-edit="chores" data-idx="${i}" />
+          <button type="button" class="mini-btn btn-icon" data-action="rt-del" data-type="chores" data-idx="${i}">✕</button>
+        </div>
+      `).join('')
+    : emptyMsg;
+}
+
+// --- Vocal Practice Logic ---
+let vocalSaveTimer = null;
+
+function flushVocalPrecautionsSave() {
+  if (vocalSaveTimer) {
+    clearTimeout(vocalSaveTimer);
+    vocalSaveTimer = null;
+    const vp = ensureVocalState();
+    const el = document.getElementById('vocal-precautions');
+    if (el && vp.precautions !== el.value) {
+      vp.precautions = el.value;
+      save();
+    }
+    const st = document.getElementById('vocal-save-status');
+    if (st) st.textContent = '✓ 저장됨';
+  }
+}
+
+function resetVocalForm() {
+  document.getElementById('vocal-edit-id').value = '';
+  document.getElementById('vocal-date').value = getTodayDateKey();
+  document.getElementById('vocal-focus').value = '';
+  document.getElementById('vocal-worked').value = '';
+  document.getElementById('vocal-feeling').value = '';
+  document.getElementById('vocal-form-title').textContent = '✏️ 새 연습 기록 남기기';
+  document.getElementById('btn-vocal-submit').textContent = '기록 저장';
+  document.getElementById('btn-vocal-cancel-edit').classList.add('hidden');
+}
+
+function renderVocalModal() {
+  const vp = ensureVocalState();
+  const precEl = document.getElementById('vocal-precautions');
+  if (precEl && document.activeElement !== precEl) {
+    precEl.value = vp.precautions || '';
+  }
+
+  document.getElementById('vocal-log-count').textContent = vp.logs.length;
+  const listEl = document.getElementById('vocal-log-list');
+  if (!vp.logs.length) {
+    listEl.innerHTML = '<div style="text-align:center; color:#666; font-size:12px; padding:18px 0; border:1px dashed #333; border-radius:8px;">아직 기록된 연습 내역이 없습니다.</div>';
+    return;
+  }
+
+  listEl.innerHTML = vp.logs.map(log => `
+    <div class="vocal-log-card">
+      <div class="vocal-log-top">
+        <span style="font-weight:700; color:#A3A3A3;">📅 ${escapeHTML(log.date || '')}</span>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="mini-btn btn-icon" data-action="edit-vocal-log" data-id="${log.id}">✎</button>
+          <button type="button" class="mini-btn btn-icon" data-action="del-vocal-log" data-id="${log.id}">✕</button>
+        </div>
+      </div>
+      ${log.focus ? `<div class="vocal-log-row"><span class="v-badge v-badge-focus">중점</span>${escapeHTML(log.focus)}</div>` : ''}
+      ${log.worked ? `<div class="vocal-log-row"><span class="v-badge v-badge-worked">잘된 방법</span>${escapeHTML(log.worked).replace(/\n/g, '<br>')}</div>` : ''}
+      ${log.feeling ? `<div class="vocal-log-row"><span class="v-badge v-badge-feel">느낀 점</span>${escapeHTML(log.feeling).replace(/\n/g, '<br>')}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function closeModals() {
+  flushVocalPrecautionsSave();
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('today-date').textContent = now.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('live-clock').textContent = `${T.curTimePrefix} ${hh}:${mm}`;
+  syncSundayPattern();
+  if (syncAutoWorkOffMode()) {
+    render();
+  }
+}
+setInterval(updateClock, 1000);
+
+// --- Interactive Full Month Calendar ---
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+
+function openTaskModalForDate(clickedDate) {
+  document.getElementById('modal-task-heading').textContent = `🗓️ ${clickedDate} 업무 추가`;
+  document.getElementById('edit-id').value = '';
+  document.getElementById('edit-title').value = '';
+  document.getElementById('edit-status').value = 'warehouse';
+  document.getElementById('edit-priority').value = 'medium';
+  document.getElementById('edit-due').value = clickedDate;
+  document.getElementById('edit-cat').value = '';
+  document.getElementById('edit-work-ess').checked = false;
+  document.getElementById('modal-task').classList.add('open');
+  setTimeout(() => document.getElementById('edit-title').focus(), 60);
+}
+
+function renderInlineCalendar() {
+  document.getElementById('inline-cal-title').textContent = `🗓️ ${calYear}년 ${calMonth + 1}월`;
+
+  const firstOfMonth = new Date(calYear, calMonth, 1);
+  const startSun = new Date(firstOfMonth);
+  startSun.setDate(1 - firstOfMonth.getDay());
+
+  const lastOfMonth = new Date(calYear, calMonth + 1, 0);
+  const endSat = new Date(lastOfMonth);
+  endSat.setDate(lastOfMonth.getDate() + (6 - lastOfMonth.getDay()));
+
+  const todayStr = getTodayDateKey();
+
+  let weeksHtml = '';
+  let cursor = new Date(startSun);
+
+  while (cursor <= endSat) {
+    let cellsHtml = '';
+    for (let dow = 0; dow < 7; dow++) {
+      const cellDate = new Date(cursor);
+      const yyyy = cellDate.getFullYear();
+      const mm = String(cellDate.getMonth() + 1).padStart(2, '0');
+      const dd = String(cellDate.getDate()).padStart(2, '0');
+      const dateKey = `${yyyy}-${mm}-${dd}`;
+      const isOtherMonth = (cellDate.getMonth() !== calMonth);
+      const isToday = (dateKey === todayStr);
+
+      const isWork = isWorkDayForDate(cellDate);
+      const prevDate = new Date(cellDate); prevDate.setDate(cellDate.getDate() - 1);
+      const nextDate = new Date(cellDate); nextDate.setDate(cellDate.getDate() + 1);
+      const prevWork = (dow > 0) && isWorkDayForDate(prevDate);
+      const nextWork = (dow < 6) && isWorkDayForDate(nextDate);
+
+      let workBarHtml = '';
+      if (isWork) {
+        const isStart = !prevWork;
+        const isEnd = !nextWork;
+        let barCls = 'work-bar';
+        if (isStart && isEnd) barCls += ' start end';
+        else if (isStart) barCls += ' start';
+        else if (isEnd) barCls += ' end';
+        else barCls += ' mid';
+
+        workBarHtml = `<div class="${barCls}">${isStart ? '💼 근무' : '&nbsp;'}</div>`;
+      }
+
+      const dayGcal = (gcalEvents || []).filter(ev => ev.date === dateKey);
+      const gcalHtml = dayGcal.map(ev => `<div class="cal-gcal-event" title="[구글 캘린더] ${ev.title}">${ev.title}</div>`).join('');
+
+      const dayTasks = state.tasks.filter(t => t.dueDate === dateKey && !t.done);
+      const eventsHtml = dayTasks.map(t => `<div class="cal-event" title="${t.title}">⏰ ${t.title}</div>`).join('');
+
+      cellsHtml += `
+        <div class="cal-cell ${isOtherMonth ? 'other-month' : ''} ${isToday ? 'is-today' : ''} ${isWork ? 'is-work-bg' : ''}" onclick="openTaskModalForDate('${dateKey}')" title="${dateKey} 일정 추가">
+          <div class="cal-day-head">
+            <span class="cal-day-num ${dow===0?'sun':dow===6?'sat':''}">${cellDate.getDate()}</span>
+            <span class="cal-add-hint">+</span>
+          </div>
+          ${workBarHtml}
+          ${gcalHtml}
+          ${eventsHtml}
+        </div>
+      `;
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    weeksHtml += `<div class="cal-week-row">${cellsHtml}</div>`;
+  }
+
+  document.getElementById('inline-cal-weeks').innerHTML = weeksHtml;
+}
+
+function buildGoogleCalendarHref(title, dateStr) {
+  const baseDate = dateStr || getTodayDateKey();
+  const cleanDate = baseDate.replace(/-/g, '');
+  const parts = baseDate.split('-').map(Number);
+  const nextObj = new Date(parts[0], parts[1] - 1, parts[2] + 1);
+  const nextClean = `${nextObj.getFullYear()}${String(nextObj.getMonth()+1).padStart(2,'0')}${String(nextObj.getDate()).padStart(2,'0')}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${cleanDate}/${nextClean}&details=${encodeURIComponent('My Shift & Goal OS 일정')}`;
+}
+
+function getDue(dateStr) {
+  if (!dateStr) return null;
+  const threshold = Number(state.urgentDays ?? 7);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const due = new Date(dateStr); due.setHours(0,0,0,0);
+  const diff = Math.round((due - today) / 86400000);
+  const isUrgent = (diff <= threshold);
+
+  if (diff < 0) {
+    return { text: `기한초과 (${Math.abs(diff)}일)`, cls: 'due-overdue', badge: 'badge-overdue', urgent: true, diff };
+  } else if (diff === 0) {
+    return { text: 'D-Day (오늘 마감)', cls: 'due-today', badge: 'badge-today', urgent: isUrgent, diff };
+  } else if (diff === 1) {
+    return { text: 'D-1 (내일 마감)', cls: 'due-today', badge: 'badge-today', urgent: isUrgent, diff };
+  } else if (isUrgent) {
+    return { text: `D-${diff} (${dateStr.slice(5)})`, cls: 'due-soon', badge: 'badge-soon', urgent: true, diff };
+  } else {
+    return { text: `D-${diff} (${dateStr.slice(5)})`, cls: '', badge: '', urgent: false, diff };
+  }
+}
+
+function syncUrgentSelectUI() {
+  const sel = document.getElementById('urgent-days-select');
+  if (!sel) return;
+  const val = String(state.urgentDays ?? 7);
+  const presetOpts = ['1', '3', '5', '7', '14', '30'];
+  Array.from(sel.options).forEach(o => { if (o.dataset.custom === 'true') o.remove(); });
+  if (!presetOpts.includes(val)) {
+    const opt = document.createElement('option');
+    opt.value = val;
+    opt.textContent = `D-${val} 이내 (사용자 설정)`;
+    opt.dataset.custom = 'true';
+    sel.insertBefore(opt, sel.querySelector('option[value="custom"]'));
+  }
+  sel.value = val;
+}
+
+function render() {
+  ensureVocalState();
+  syncSundayPattern();
+  syncAutoWorkOffMode();
+  updateClock();
+  updateUndoButton();
+  syncUrgentSelectUI();
+  updateSyncButtonUI(getBaseVaultUrl() ? 'ok' : 'none');
+
+  const memoEl = document.getElementById('schedule-memo');
+  if (memoEl && document.activeElement !== memoEl) {
+    memoEl.value = state.scheduleMemo || '';
+  }
+
+  if (document.getElementById('modal-vocal')?.classList.contains('open')) {
+    renderVocalModal();
+  }
+
+  const cycleInfo = getShiftCycleInfo();
+  document.getElementById('shift-phase-badge').textContent = cycleInfo.badgeText;
+
+  const patSel = document.getElementById('pattern-select');
+  patSel.innerHTML = cycleInfo.options.map(o => `<option value="${o.val}">${o.label}</option>`).join('');
+  if (!cycleInfo.options.some(o => o.val === state.pattern)) {
+    state.pattern = cycleInfo.options[0].val;
+  }
+  patSel.value = state.pattern;
+  document.getElementById('pattern-desc').textContent = state.guideTexts[state.pattern] || '';
+
+  const catConfigs = [
+    { key: T.catAsset, color: '#60A5FA', icon: '🏠' },
+    { key: T.catHealth, color: '#34D399', icon: '💪' },
+    { key: T.catStudy, color: '#C084FC', icon: '📚' }
+  ];
+
+  document.getElementById('annual-goals-list').innerHTML = catConfigs.map(cfg => {
+    const items = (state.annualGoals || []).filter(g => g.category === cfg.key);
+    return `
+      <div class="goal-cat-box">
+        <div class="goal-cat-header" style="color:${cfg.color};">
+          <span>${cfg.icon} [${cfg.key}]</span>
+          <span style="font-size:11px; color:#777;">${items.length}</span>
+        </div>
+        <div style="flex:1;">
+          ${items.length ? items.map(g => `
+            <div class="goal-sub-item">
+              <div style="display:flex; gap:8px; align-items:flex-start; flex:1; min-width:0;">
+                <input type="checkbox" class="task-checkbox" ${g.done ? 'checked' : ''} data-action="toggle-annual" data-id="${g.id}" />
+                <div class="${g.done ? 'task-done' : ''}" style="font-size:13px; word-break:break-word;">${g.text}</div>
+              </div>
+              <button type="button" class="btn-icon" data-action="del-annual" data-id="${g.id}">✕</button>
+            </div>
+          `).join('') : `<div style="color:#555; font-size:12px; text-align:center; padding:12px 0;">${T.emptyGoal}</div>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const wGoals = state.weeklyGoals || [];
+  document.getElementById('weekly-goals-list').innerHTML = wGoals.length ? wGoals.map((g, idx) => `
+    <div class="weekly-item">
+      <div style="display:flex; align-items:center; gap:9px; flex:1; min-width:0;">
+        <span class="num-badge">${idx + 1}</span>
+        <input type="checkbox" class="task-checkbox" style="margin-top:0;" ${g.done ? 'checked' : ''} data-action="toggle-weekly" data-id="${g.id}" />
+        <div class="${g.done ? 'task-done' : ''}" style="font-size:13px; word-break:break-word;">${g.text}</div>
+      </div>
+      <button type="button" class="btn-icon" data-action="del-weekly" data-id="${g.id}">✕</button>
+    </div>
+  `).join('') : `<div class="card" style="color:#666; font-size:12px; text-align:center;">이번 주 핵심 목표를 추가해보세요.</div>`;
+
+  renderInlineCalendar();
+
+  const sortFn = (a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    const da = getDue(a.dueDate), db = getDue(b.dueDate);
+    if (da && db) return da.diff - db.diff;
+    if (da) return -1; if (db) return 1; return 0;
+  };
+
+  const cardHTML = (t, isWh) => {
+    const due = getDue(t.dueDate);
+    const gcalHref = buildGoogleCalendarHref(t.title, t.dueDate);
+    return `
+      <div class="task-item ${(!t.done && due) ? due.cls : ''}">
+        <div class="task-left">
+          <input type="checkbox" class="task-checkbox" ${t.done ? 'checked' : ''} data-action="toggle-task" data-id="${t.id}" />
+          <div style="min-width:0; flex:1;">
+            <div class="task-title ${t.done ? 'task-done' : ''}">${t.title}</div>
+            <div class="tags">
+              ${due ? `<span class="tag ${due.badge}">⏰ ${due.text}</span>` : ''}
+              ${t.category ? `<span class="tag">${t.category}</span>` : ''}
+              ${t.workEssential && !isWh ? `<span class="tag" style="color:#FBBF24;">💼 ${T.workEssentialBadge}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <a href="${gcalHref}" target="_blank" rel="noopener noreferrer" class="link-btn mini-btn btn-gcal" title="구글 캘린더에 일정 추가">📅</a>
+          ${isWh ? `
+            <button type="button" class="mini-btn btn-big" data-action="to-today" data-prio="big" data-id="${t.id}">Big</button>
+            <button type="button" class="mini-btn btn-med" data-action="to-today" data-prio="medium" data-id="${t.id}">Med</button>
+            <button type="button" class="mini-btn btn-sml" data-action="to-today" data-prio="small" data-id="${t.id}">Sml</button>
+          ` : `<button type="button" class="mini-btn btn-icon" data-action="to-wh" data-id="${t.id}">📥</button>`}
+          <button type="button" class="mini-btn btn-icon" data-action="edit-task" data-id="${t.id}">✎</button>
+          <button type="button" class="mini-btn btn-icon" data-action="del-task" data-id="${t.id}">✕</button>
+        </div>
+      </div>`;
+  };
+
+  const whTasks = state.tasks.filter(t => t.status === 'warehouse').sort(sortFn);
+  document.getElementById('wh-count').textContent = whTasks.length;
+  document.getElementById('wh-list').innerHTML = whTasks.length ? whTasks.map(t => cardHTML(t, true)).join('') : `<div style="text-align:center; color:#666; font-size:13px; padding:20px 0;">${T.emptyWh}</div>`;
+
+  const urgentTasks = state.tasks.filter(t => !t.done && getDue(t.dueDate)?.urgent).sort(sortFn);
+  const uBox = document.getElementById('urgent-box');
+  const headerUrgent = document.getElementById('header-urgent-stat');
+  const threshLabel = `D-${state.urgentDays ?? 7}`;
+  
+  if (urgentTasks.length) {
+    uBox.classList.remove('hidden');
+    document.getElementById('urgent-list').innerHTML = urgentTasks.map(t => cardHTML(t, t.status === 'warehouse')).join('');
+    headerUrgent.className = 'stat-pill stat-urgent';
+    headerUrgent.textContent = `🚨 마감임박 ${urgentTasks.length}건 (${threshLabel})`;
+  } else {
+    uBox.classList.add('hidden');
+    headerUrgent.className = 'stat-pill stat-urgent zero';
+    headerUrgent.textContent = `🚨 마감임박 0건 (${threshLabel})`;
+  }
+
+  const todayTasks = state.tasks.filter(t => t.status === 'today').sort(sortFn);
+  const isOff = state.mode === 'off';
+  const activeModeTasks = isOff 
+    ? todayTasks 
+    : todayTasks.filter(t => t.workEssential || getDue(t.dueDate)?.urgent);
+  
+  const activeDone = activeModeTasks.filter(t => t.done).length;
+  const activeRemain = activeModeTasks.length - activeDone;
+  document.getElementById('header-today-stat').textContent = `📋 오늘 할 일 남음 ${activeRemain}건 (완료 ${activeDone}/${activeModeTasks.length})`;
+
+  document.getElementById('btn-mode-off').className = isOff ? 'mode-btn active-off' : 'mode-btn';
+  document.getElementById('btn-mode-work').className = !isOff ? 'mode-btn active-work' : 'mode-btn';
+  document.getElementById('board-heading').innerHTML = `${isOff ? '🔥 ' + T.offMode : '💼 ' + T.workMode} (<span id="today-count">${activeDone}/${activeModeTasks.length}</span>)`;
+  document.getElementById('view-off').classList.toggle('hidden', !isOff);
+  document.getElementById('view-work').classList.toggle('hidden', isOff);
+
+  if (isOff) {
+    ['big', 'medium', 'small'].forEach(p => {
+      const items = todayTasks.filter(t => (t.priority || 'medium') === p);
+      document.getElementById(`cnt-${p}`).textContent = `${items.length}`;
+      document.getElementById(`list-${p}`).innerHTML = items.length ? items.map(t => cardHTML(t, false)).join('') : `<div style="font-size:12px; color:#555; padding:8px; border:1px dashed #333; border-radius:6px; text-align:center;">${T.emptyList}</div>`;
+    });
+  } else {
+    document.getElementById('list-work').innerHTML = activeModeTasks.length ? activeModeTasks.map(t => cardHTML(t, false)).join('') : `<div style="font-size:13px; color:#777; text-align:center; padding:24px 0;">[⚡ ${T.rtWorkBtn}]</div>`;
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if (e.target.classList.contains('modal-backdrop')) { closeModals(); return; }
+
+  if (e.target.id === 'header-urgent-stat') {
+    document.getElementById('custom-urgent-input').value = state.urgentDays ?? 7;
+    document.getElementById('modal-urgent-days').classList.add('open');
+    return;
+  }
+
+  const btn = e.target.closest('button'); if (!btn) return;
+  if (btn.id === 'btn-sync-modal') {
+    document.getElementById('sync-fb-url').value = syncConfig.url;
+    document.getElementById('sync-secret-key').value = syncConfig.secret;
+    document.getElementById('modal-sync').classList.add('open');
+  }
+  else if (btn.id === 'btn-vocal-modal') {
+    resetVocalForm();
+    document.getElementById('vocal-save-status').textContent = '';
+    renderVocalModal();
+    document.getElementById('modal-vocal').classList.add('open');
+  }
+  else if (btn.id === 'btn-vocal-cancel-edit') {
+    resetVocalForm();
+  }
+  else if (btn.id === 'btn-force-pull') { pullFromCloud(false, true); }
+  else if (btn.id === 'btn-force-push') { isInitialPullDone = true; pushToCloud(true); showToast('☁️ 현재 화면 데이터를 클라우드에 덮어썼습니다.'); }
+  else if (btn.id === 'btn-undo') { undo(); }
+  else if (btn.id === 'cal-prev') { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderInlineCalendar(); }
+  else if (btn.id === 'cal-next') { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderInlineCalendar(); }
+  else if (btn.id === 'cal-today') { const now = new Date(); calYear = now.getFullYear(); calMonth = now.getMonth(); renderInlineCalendar(); }
+  else if (btn.id === 'btn-edit-guide') {
+    document.getElementById('guide-txt-4day').value = state.guideTexts['4day'] || '';
+    document.getElementById('guide-txt-3day').value = state.guideTexts['3day'] || '';
+    document.getElementById('guide-txt-trans').value = state.guideTexts['trans'] || '';
+    document.getElementById('modal-guide').classList.add('open');
+  }
+  else if (btn.id === 'btn-save-guide') {
+    pushHistory();
+    state.guideTexts['4day'] = document.getElementById('guide-txt-4day').value.trim();
+    state.guideTexts['3day'] = document.getElementById('guide-txt-3day').value.trim();
+    state.guideTexts['trans'] = document.getElementById('guide-txt-trans').value.trim();
+    save(); closeModals(); render(); showToast('운영 가이드가 저장되었습니다.');
+  }
+  else if (btn.id === 'btn-mode-off') { state.mode = 'off'; state.lastAutoModeDate = getTodayDateKey(); save(); render(); }
+  else if (btn.id === 'btn-mode-work') { state.mode = 'work'; state.lastAutoModeDate = getTodayDateKey(); save(); render(); }
+  else if (btn.id === 'btn-add-annual') { document.getElementById('modal-annual-goal').classList.add('open'); }
+  else if (btn.id === 'btn-add-weekly') { document.getElementById('modal-weekly-goal').classList.add('open'); }
+  else if (btn.id === 'btn-rt-work') addRoutine('work');
+  else if (btn.id === 'btn-rt-off') addRoutine('off');
+  else if (btn.id === 'btn-rt-chores') addRoutine('chores');
+  else if (btn.id === 'btn-clear-done') {
+    pushHistory();
+    state.tasks = state.tasks.filter(t => !(t.status === 'today' && t.done));
+    save(); render(); showToast('정리 완료');
+  }
+  else if (btn.id === 'btn-edit-routine') {
+    openRoutineModal();
+  }
+  else if (btn.id === 'btn-save-rt') {
+    pushHistory();
+    state.routines.work = rtDraft.work.map(s => s.trim()).filter(Boolean);
+    state.routines.off = sortOffRoutineItems(rtDraft.off)
+      .filter(item => item.text.trim())
+      .map(item => `[${item.prio}] ${item.text.trim()}`);
+    state.routines.chores = rtDraft.chores.map(s => s.trim()).filter(Boolean);
+    save(); closeModals(); showToast('루틴 템플릿이 저장되었습니다.');
+  }
+  else if (btn.id === 'btn-add-today') {
+    document.getElementById('modal-task-heading').textContent = '오늘 할 일 추가';
+    document.getElementById('edit-id').value = ''; document.getElementById('edit-title').value = '';
+    document.getElementById('edit-status').value = 'today'; document.getElementById('edit-priority').value = 'medium';
+    document.getElementById('edit-due').value = ''; document.getElementById('edit-cat').value = '';
+    document.getElementById('edit-work-ess').checked = (state.mode === 'work');
+    document.getElementById('modal-task').classList.add('open');
+  }
+  else if (btn.dataset.action) {
+    const id = btn.dataset.id, act = btn.dataset.action;
+    if (act === 'rt-add-work') {
+      const inp = document.getElementById('rt-add-work-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      rtDraft.work.push(val);
+      inp.value = '';
+      renderRoutineModalLists();
+      inp.focus();
+    }
+    else if (act === 'rt-add-off') {
+      const inp = document.getElementById('rt-add-off-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      rtDraft.off.push({ prio: btn.dataset.prio || 'Medium', text: val });
+      rtDraft.off = sortOffRoutineItems(rtDraft.off);
+      inp.value = '';
+      renderRoutineModalLists();
+      inp.focus();
+    }
+    else if (act === 'rt-add-chores') {
+      const inp = document.getElementById('rt-add-chores-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      rtDraft.chores.push(val);
+      inp.value = '';
+      renderRoutineModalLists();
+      inp.focus();
+    }
+    else if (act === 'rt-del') {
+      const type = btn.dataset.type;
+      const idx = Number(btn.dataset.idx);
+      if (rtDraft[type] && !isNaN(idx)) {
+        rtDraft[type].splice(idx, 1);
+        renderRoutineModalLists();
+      }
+    }
+    else if (act === 'del-annual') { pushHistory(); state.annualGoals = state.annualGoals.filter(g => g.id !== id); save(); render(); }
+    else if (act === 'del-weekly') { pushHistory(); state.weeklyGoals = state.weeklyGoals.filter(g => g.id !== id); save(); render(); }
+    else if (act === 'to-today') {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) { pushHistory(); t.status = 'today'; t.priority = btn.dataset.prio; save(); render(); showToast('이동 완료'); }
+    }
+    else if (act === 'to-wh') {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) { pushHistory(); t.status = 'warehouse'; save(); render(); }
+    }
+    else if (act === 'del-task') { pushHistory(); state.tasks = state.tasks.filter(x => x.id !== id); save(); render(); }
+    else if (act === 'edit-task') {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) {
+        document.getElementById('modal-task-heading').textContent = '할 일 수정';
+        document.getElementById('edit-id').value = t.id; document.getElementById('edit-title').value = t.title;
+        document.getElementById('edit-status').value = t.status; document.getElementById('edit-priority').value = t.priority || 'medium';
+        document.getElementById('edit-due').value = t.dueDate || ''; document.getElementById('edit-cat').value = t.category || '';
+        document.getElementById('edit-work-ess').checked = !!t.workEssential;
+        document.getElementById('modal-task').classList.add('open');
+      }
+    }
+    else if (act === 'edit-vocal-log') {
+      const vp = ensureVocalState();
+      const log = vp.logs.find(x => x.id === id);
+      if (log) {
+        document.getElementById('vocal-edit-id').value = log.id;
+        document.getElementById('vocal-date').value = log.date || getTodayDateKey();
+        document.getElementById('vocal-focus').value = log.focus || '';
+        document.getElementById('vocal-worked').value = log.worked || '';
+        document.getElementById('vocal-feeling').value = log.feeling || '';
+        document.getElementById('vocal-form-title').textContent = '✎ 연습 기록 수정 중';
+        document.getElementById('btn-vocal-submit').textContent = '수정 내용 저장';
+        document.getElementById('btn-vocal-cancel-edit').classList.remove('hidden');
+        document.getElementById('vocal-focus').focus();
+      }
+    }
+    else if (act === 'del-vocal-log') {
+      const vp = ensureVocalState();
+      pushHistory();
+      vp.logs = vp.logs.filter(x => x.id !== id);
+      save(); renderVocalModal(); showToast('연습 기록이 삭제되었습니다.');
+    }
+  }
+});
+
+// Schedule Memo Auto-Save Listeners
+document.getElementById('schedule-memo').addEventListener('input', (e) => {
+  const st = document.getElementById('schedule-memo-status');
+  if (st) st.textContent = '저장 대기...';
+  if (memoSaveTimer) clearTimeout(memoSaveTimer);
+  memoSaveTimer = setTimeout(() => {
+    state.scheduleMemo = e.target.value;
+    memoSaveTimer = null;
+    save();
+    if (st) st.textContent = '✓ 자동 저장됨';
+  }, 700);
+});
+document.getElementById('schedule-memo').addEventListener('blur', () => {
+  flushScheduleMemoSave();
+});
+
+// Routine Modal inline text/priority edit handlers
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (el.dataset.rtEdit) {
+    const type = el.dataset.rtEdit;
+    const idx = Number(el.dataset.idx);
+    if (type === 'off' && rtDraft.off[idx]) {
+      rtDraft.off[idx].text = el.value;
+    } else if (rtDraft[type] && idx < rtDraft[type].length) {
+      rtDraft[type][idx] = el.value;
+    }
+  }
+});
+
+// Enter key support inside Routine Modal add inputs
+document.getElementById('rt-add-work-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); document.querySelector('[data-action="rt-add-work"]').click(); }
+});
+document.getElementById('rt-add-chores-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); document.querySelector('[data-action="rt-add-chores"]').click(); }
+});
+
+// Vocal Precautions Auto-Save (Debounced + Blur)
+document.getElementById('vocal-precautions').addEventListener('input', (e) => {
+  const st = document.getElementById('vocal-save-status');
+  if (st) st.textContent = '저장 대기...';
+  if (vocalSaveTimer) clearTimeout(vocalSaveTimer);
+  vocalSaveTimer = setTimeout(() => {
+    const vp = ensureVocalState();
+    vp.precautions = e.target.value;
+    vocalSaveTimer = null;
+    save();
+    if (st) st.textContent = '✓ 자동 저장됨';
+  }, 700);
+});
+document.getElementById('vocal-precautions').addEventListener('blur', () => {
+  flushVocalPrecautionsSave();
+});
+
+// Vocal Log Add / Update
+document.getElementById('form-vocal-log').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const editId = document.getElementById('vocal-edit-id').value;
+  const date = document.getElementById('vocal-date').value || getTodayDateKey();
+  const focus = document.getElementById('vocal-focus').value.trim();
+  const worked = document.getElementById('vocal-worked').value.trim();
+  const feeling = document.getElementById('vocal-feeling').value.trim();
+
+  if (!focus && !worked && !feeling) {
+    showToast('연습 내용을 한 가지 이상 입력해주세요.');
+    return;
+  }
+
+  const vp = ensureVocalState();
+  pushHistory();
+
+  if (editId) {
+    const idx = vp.logs.findIndex(x => x.id === editId);
+    if (idx > -1) vp.logs[idx] = { ...vp.logs[idx], date, focus, worked, feeling };
+    showToast('🎤 연습 기록이 수정되었습니다.');
+  } else {
+    vp.logs.unshift({ id: 'vl_' + Date.now(), date, focus, worked, feeling });
+    showToast('🎤 노래연습 기록이 저장되었습니다.');
+  }
+
+  save();
+  resetVocalForm();
+  renderVocalModal();
+});
+
+document.getElementById('form-sync').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  syncConfig.url = document.getElementById('sync-fb-url').value.trim();
+  syncConfig.secret = document.getElementById('sync-secret-key').value.trim();
+  localStorage.setItem('fb_sync_url', syncConfig.url);
+  localStorage.setItem('fb_sync_secret', syncConfig.secret);
+  isInitialPullDone = !getBaseVaultUrl();
+  closeModals();
+  await pullFromCloud(false, false);
+});
+
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.dataset.rtPrio !== undefined) {
+    const idx = Number(el.dataset.rtPrio);
+    if (rtDraft.off[idx]) {
+      rtDraft.off[idx].prio = el.value;
+      rtDraft.off = sortOffRoutineItems(rtDraft.off);
+      renderRoutineModalLists();
+    }
+  }
+  else if (el.id === 'pattern-select') { state.pattern = el.value; save(); render(); }
+  else if (el.id === 'urgent-days-select') {
+    if (el.value === 'custom') {
+      document.getElementById('custom-urgent-input').value = state.urgentDays ?? 7;
+      document.getElementById('modal-urgent-days').classList.add('open');
+      syncUrgentSelectUI();
+    } else {
+      state.urgentDays = Number(el.value);
+      save(); render();
+      showToast(`마감임박 기준이 D-${state.urgentDays} 이내로 변경되었습니다.`);
+    }
+  }
+  else if (el.dataset.action === 'toggle-task') {
+    const t = state.tasks.find(x => x.id === el.dataset.id);
+    if (t) { pushHistory(); t.done = el.checked; save(); render(); }
+  }
+  else if (el.dataset.action === 'toggle-annual') {
+    const g = state.annualGoals.find(x => x.id === el.dataset.id);
+    if (g) { pushHistory(); g.done = el.checked; save(); render(); }
+  }
+  else if (el.dataset.action === 'toggle-weekly') {
+    const g = state.weeklyGoals.find(x => x.id === el.dataset.id);
+    if (g) { pushHistory(); g.done = el.checked; save(); render(); }
+  }
+});
+
+document.getElementById('form-urgent-days').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const val = parseInt(document.getElementById('custom-urgent-input').value, 10);
+  if (!isNaN(val) && val >= 0) {
+    state.urgentDays = val;
+    save(); closeModals(); render();
+    showToast(`마감임박 기준이 D-${val} 이내로 설정되었습니다.`);
+  }
+});
+
+document.getElementById('wh-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const title = document.getElementById('wh-input').value.trim(); if (!title) return;
+  pushHistory();
+  state.tasks.unshift({ id: 't_' + Date.now(), title, status: 'warehouse', priority: 'medium', dueDate: document.getElementById('wh-date').value, category: document.getElementById('wh-cat').value, workEssential: false, done: false });
+  document.getElementById('wh-input').value = ''; document.getElementById('wh-date').value = '';
+  save(); render();
+});
+
+document.getElementById('form-task').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const id = document.getElementById('edit-id').value;
+  const obj = {
+    title: document.getElementById('edit-title').value.trim(), status: document.getElementById('edit-status').value,
+    priority: document.getElementById('edit-priority').value, dueDate: document.getElementById('edit-due').value,
+    category: document.getElementById('edit-cat').value, workEssential: document.getElementById('edit-work-ess').checked
+  };
+  pushHistory();
+  if (id) { const idx = state.tasks.findIndex(x => x.id === id); if (idx > -1) state.tasks[idx] = { ...state.tasks[idx], ...obj }; }
+  else state.tasks.unshift({ id: 't_' + Date.now(), ...obj, done: false });
+  save(); closeModals(); render();
+});
+
+document.getElementById('form-annual-goal').addEventListener('submit', (e) => {
+  e.preventDefault();
+  pushHistory();
+  state.annualGoals.push({ id: 'ag_' + Date.now(), category: document.getElementById('ag-cat').value, text: document.getElementById('ag-text').value.trim(), done: false });
+  document.getElementById('ag-text').value = ''; save(); closeModals(); render();
+});
+
+document.getElementById('form-weekly-goal').addEventListener('submit', (e) => {
+  e.preventDefault();
+  pushHistory();
+  state.weeklyGoals.push({ id: 'wg_' + Date.now(), text: document.getElementById('wg-text').value.trim(), done: false });
+  document.getElementById('wg-text').value = ''; save(); closeModals(); render();
+});
+
+function addRoutine(type) {
+  let cnt = 0;
+  let list = state.routines[type] || [];
+
+  // 휴무일 루틴은 추가 시 중요도(Big -> Medium -> Small) 순으로 그룹핑 정렬
+  if (type === 'off') {
+    list = sortOffRoutineItems(list.map(parseOffRoutineItem))
+      .map(item => `[${item.prio}] ${item.text}`);
+  }
+
+  const toAdd = list.filter(raw => {
+    let title = raw.replace(/^\[(Big|Medium|Small)\]\s*/, '').trim();
+    return !state.tasks.some(t => t.status === 'today' && t.title === title && !t.done);
+  });
+
+  if (toAdd.length === 0) {
+    showToast('이미 모든 루틴이 추가되어 있습니다.');
+    return;
+  }
+
+  pushHistory();
+  list.forEach((raw, i) => {
+    let prio = 'medium', title = raw;
+    if (raw.startsWith('[Big]')) { prio = 'big'; title = raw.replace('[Big]', '').trim(); }
+    else if (raw.startsWith('[Medium]')) { prio = 'medium'; title = raw.replace('[Medium]', '').trim(); }
+    else if (raw.startsWith('[Small]')) { prio = 'small'; title = raw.replace('[Small]', '').trim(); }
+    if (!state.tasks.some(t => t.status === 'today' && t.title === title && !t.done)) {
+      state.tasks.push({ id: 't_' + Date.now() + '_' + i, title, status: 'today', priority: prio, dueDate: '', category: type === 'chores' ? T.catChore : '', workEssential: type === 'work', done: false });
+      cnt++;
+    }
+  });
+  save(); render(); showToast(`${cnt}개 루틴이 추가되었습니다. (Ctrl+Z로 취소 가능)`);
+}
+
+render();
+if (getBaseVaultUrl()) {
+  pullFromCloud(true);
+}
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>

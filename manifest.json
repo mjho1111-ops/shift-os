@@ -1,0 +1,8 @@
+{
+  "name": "My Shift & Goal OS",
+  "short_name": "Shift OS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#191919",
+  "theme_color": "#191919"
+}
