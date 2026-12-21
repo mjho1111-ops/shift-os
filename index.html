@@ -1095,6 +1095,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) pull
 
 function save(skipCloud = false) {
   state.updatedAt = Date.now();
+  const fmt = (status, max) => {
+    const list = state.tasks.filter(t => t.status === status && !t.done).slice(0, max);
+    return list.length ? list.map(t => '• ' + t.title).join('\n') : '항목 없음';
+  };
+  state.widgetToday = fmt('today', 6);
+  state.widgetWh = fmt('warehouse', 6);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   if (!skipCloud) pushToCloud();
 }
