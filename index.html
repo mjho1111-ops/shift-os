@@ -306,7 +306,26 @@
       background: #333; color: white; padding: 10px 18px; border-radius: 20px;
       font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 200; display: none;
     }
-
+/* 폴드 전면(600px 이하) 전용 탭 전환 */
+    .mobile-tabs { display: none; }
+    @media (max-width: 600px) {
+      .mobile-tabs {
+        display: flex; gap: 8px; margin-bottom: 12px;
+        background: var(--bg-card); padding: 6px; border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      .mobile-tab-btn {
+        flex: 1; padding: 10px 8px; border: none; border-radius: 8px;
+        background: transparent; color: var(--text-sub);
+        font-size: 14px; font-weight: 600; cursor: pointer;
+      }
+      .mobile-tab-btn.active {
+        background: var(--blue); color: #ffffff;
+      }
+      #mobile-board[data-tab="today"] > :nth-child(1) { display: none; }
+      #mobile-board[data-tab="warehouse"] > :nth-child(2) { display: none; }
+    }
+    
   </style>
 </head>
 <body>
@@ -470,7 +489,11 @@ document.getElementById('root').innerHTML = `
   </section>
 
   <!-- 5. Main Workspace -->
-  <div class="workspace">
+<div class="mobile-tabs">
+    <button type="button" id="btn-tab-today" class="mobile-tab-btn active">🔥 실행판</button>
+    <button type="button" id="btn-tab-warehouse" class="mobile-tab-btn">📥 이번주 창고</button>
+  </div>
+  <div id="mobile-board" data-tab="today" class="workspace">
     <div class="card">
       <div class="section-header">
         <span class="section-title">📥 ${T.warehouse} (<span id="wh-count">0</span>)</span>
@@ -1657,7 +1680,8 @@ document.addEventListener('click', (e) => {
     document.getElementById('modal-vocal').classList.add('open');
   }
     else if (btn.id === 'btn-zoom') { cycleZoom(); }
-      
+  else if (btn.id === 'btn-tab-today') { applyMobileTab('today'); }
+  else if (btn.id === 'btn-tab-warehouse') { applyMobileTab('warehouse'); }
   else if (btn.id === 'btn-vocal-cancel-edit') {
     resetVocalForm();
   }
@@ -2009,8 +2033,19 @@ function addRoutine(type) {
   });
   save(); render(); showToast(`${cnt}개 루틴이 추가되었습니다. (Ctrl+Z로 취소 가능)`);
 }
-// --- 기기별 화면 배율 조절 (100% -> 85% -> 70% -> 60%) ---
-const ZOOM_STEPS = [1, 0.85, 0.7, 0.6, 0.5, 0.4, 0.3];
+let mobileTab = localStorage.getItem('shift_os_mtab') || 'today';
+function applyMobileTab(tab) {
+  mobileTab = tab;
+  localStorage.setItem('shift_os_mtab', tab);
+  const board = document.getElementById('mobile-board');
+  if (board) board.setAttribute('data-tab', tab);
+  document.getElementById('btn-tab-today')?.classList.toggle('active', tab === 'today');
+  document.getElementById('btn-tab-warehouse')?.classList.toggle('active', tab === 'warehouse');
+}
+applyMobileTab(mobileTab);
+  
+  // --- 기기별 화면 배율 조절 (100% -> 85% -> 70% -> 60%) ---
+const ZOOM_STEPS = [1, 0.85, 0.7, 0.6];
 let currentZoom = parseFloat(localStorage.getItem('shift_os_zoom')) || 1;
 
 function applyZoom(val) {
