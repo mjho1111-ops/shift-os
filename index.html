@@ -876,7 +876,8 @@ function getShiftCycleInfo() {
 
   if (cycleIndex < 15) {
     return {
-      badgeText: `목~토 근무 · 16주 중 ${cycleIndex + 1}주차 (${isFourDayWeek ? '4일 휴무주' : '3일 휴무주'})`,
+      // ↓ 4일 휴무주면 목~토, 3일 휴무주면 수~토로 자동 표시
+      badgeText: `${isFourDayWeek ? '목~토' : '수~토'} 근무 · 16주 중 ${cycleIndex + 1}주차 (${isFourDayWeek ? '4일 휴무주' : '3일 휴무주'})`,
       autoPattern,
       options: [
         { val: '4day', label: '4일 휴무 주 (일·월·화·수)' },
@@ -892,7 +893,8 @@ function getShiftCycleInfo() {
   } else if (cycleIndex < 31) {
     const w = cycleIndex - 15;
     return {
-      badgeText: `일~화 근무 · 16주 중 ${w}주차 (${isFourDayWeek ? '4일 휴무주' : '3일 휴무주'})`,
+      // ↓ 다음 사이클도 4일 휴무주면 일~화, 3일 휴무주면 일~수로 자동 표시
+      badgeText: `${isFourDayWeek ? '일~화' : '일~수'} 근무 · 16주 중 ${w}주차 (${isFourDayWeek ? '4일 휴무주' : '3일 휴무주'})`,
       autoPattern,
       options: [
         { val: '4day', label: '4일 휴무 주 (수·목·금·토)' },
