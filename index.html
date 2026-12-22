@@ -2010,7 +2010,7 @@ function addRoutine(type) {
   save(); render(); showToast(`${cnt}개 루틴이 추가되었습니다. (Ctrl+Z로 취소 가능)`);
 }
 // --- 기기별 화면 배율 조절 (100% -> 85% -> 70% -> 60%) ---
-const ZOOM_STEPS = [1, 0.85, 0.7, 0.6];
+const ZOOM_STEPS = [1, 0.85, 0.7, 0.6, 0.5];
 let currentZoom = parseFloat(localStorage.getItem('shift_os_zoom')) || 1;
 
 function applyZoom(val) {
