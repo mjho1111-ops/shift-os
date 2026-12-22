@@ -325,6 +325,19 @@
       #mobile-board[data-tab="today"] > :nth-child(1) { display: none; }
       #mobile-board[data-tab="warehouse"] > :nth-child(2) { display: none; }
     }
+.task-link {
+      color: #60A5FA;
+      text-decoration: underline;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+    }
+    .task-link:hover {
+      color: #93C5FD;
+    }
+    .task-done .task-link {
+      opacity: 0.7;
+      text-decoration: line-through;
+    }
     
   </style>
 </head>
@@ -1504,6 +1517,38 @@ function syncUrgentSelectUI() {
   sel.value = val;
 }
 let showWhDone = false;
+
+function linkifyText(raw) {
+  const str = String(raw || '');
+  const urlRegex = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;
+  let result = '';
+  let lastIndex = 0;
+
+  str.replace(urlRegex, (match, _p1, offset) => {
+    result += escapeHTML(str.slice(lastIndex, offset));
+
+    // 문장 끝의 쉼표·마침표·닫는 괄호 등은 링크에서 제외
+    let url = match;
+    let trailing = '';
+    while (url.length > 0 && /[.,!?;:)\]]$/.test(url)) {
+      if (url.endsWith(')')) {
+        const opens = (url.match(/\(/g) || []).length;
+        const closes = (url.match(/\)/g) || []).length;
+        if (closes <= opens) break;
+      }
+      trailing = url.slice(-1) + trailing;
+      url = url.slice(0, -1);
+    }
+
+    const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+    result += `<a href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer" class="task-link">${escapeHTML(url)}</a>${escapeHTML(trailing)}`;
+    lastIndex = offset + match.length;
+    return match;
+  });
+
+  result += escapeHTML(str.slice(lastIndex));
+  return result;
+}
   
 function render() {
   ensureVocalState();
@@ -1592,7 +1637,7 @@ function render() {
         <div class="task-left">
           <input type="checkbox" class="task-checkbox" ${t.done ? 'checked' : ''} data-action="toggle-task" data-id="${t.id}" />
           <div style="min-width:0; flex:1;">
-            <div class="task-title ${t.done ? 'task-done' : ''}">${t.title}</div>
+            <div class="task-title ${t.done ? 'task-done' : ''}">${linkifyText(t.title)}</div>
             <div class="tags">
               ${due ? `<span class="tag ${due.badge}">⏰ ${due.text}</span>` : ''}
               ${t.category ? `<span class="tag">${t.category}</span>` : ''}
