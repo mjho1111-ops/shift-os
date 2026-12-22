@@ -306,10 +306,7 @@
       background: #333; color: white; padding: 10px 18px; border-radius: 20px;
       font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 200; display: none;
     }
-@media (max-width: 780px) {
-      html { zoom: 0.7; }
-    }
-    
+
   </style>
 </head>
 <body>
@@ -375,10 +372,13 @@ document.getElementById('root').innerHTML = `
         <span class="stat-pill stat-today" id="header-today-stat">📋 오늘 할 일 0/0</span>
       </div>
     </div>
-    <div class="header-controls">
+ <div class="header-controls">
+      <button type="button" id="btn-zoom" class="btn-tool" title="화면 배율 변경">🔍 ${Math.round((parseFloat(localStorage.getItem('shift_os_zoom')) || 1) * 100)}%</button>
       <button type="button" id="btn-sync-modal" class="btn-tool" title="PC·모바일 실시간 동기화 설정">☁️ 동기화 미연결</button>
       <button type="button" id="btn-vocal-modal" class="btn-tool btn-vocal" title="노래연습 주의사항 및 연습 기록 열기">🎤 노래연습</button>
       <button type="button" id="btn-undo" class="btn-tool" disabled title="Ctrl+Z (실행 취소)">↩ ${T.undoBtn}</button>
+
+      
       <div class="mode-group">
         <button type="button" id="btn-mode-off" class="mode-btn active-off">🔥 ${T.offMode}</button>
         <button type="button" id="btn-mode-work" class="mode-btn">💼 ${T.workMode}</button>
@@ -1650,11 +1650,14 @@ document.addEventListener('click', (e) => {
     document.getElementById('modal-sync').classList.add('open');
   }
   else if (btn.id === 'btn-vocal-modal') {
+    
     resetVocalForm();
     document.getElementById('vocal-save-status').textContent = '';
     renderVocalModal();
     document.getElementById('modal-vocal').classList.add('open');
   }
+    else if (btn.id === 'btn-zoom') { cycleZoom(); }
+      
   else if (btn.id === 'btn-vocal-cancel-edit') {
     resetVocalForm();
   }
@@ -2006,7 +2009,27 @@ function addRoutine(type) {
   });
   save(); render(); showToast(`${cnt}개 루틴이 추가되었습니다. (Ctrl+Z로 취소 가능)`);
 }
+// --- 기기별 화면 배율 조절 (100% -> 85% -> 70% -> 60%) ---
+const ZOOM_STEPS = [1, 0.85, 0.7, 0.6];
+let currentZoom = parseFloat(localStorage.getItem('shift_os_zoom')) || 1;
 
+function applyZoom(val) {
+  currentZoom = val;
+  document.documentElement.style.zoom = val;
+  localStorage.setItem('shift_os_zoom', String(val));
+  const btn = document.getElementById('btn-zoom');
+  if (btn) btn.textContent = `🔍 ${Math.round(val * 100)}%`;
+}
+
+function cycleZoom() {
+  const idx = ZOOM_STEPS.indexOf(currentZoom);
+  const next = ZOOM_STEPS[(idx + 1) % ZOOM_STEPS.length];
+  applyZoom(next);
+  showToast(`화면 배율: ${Math.round(next * 100)}%`);
+}
+
+applyZoom(currentZoom);
+  
 render();
 if (getBaseVaultUrl()) {
   pullFromCloud(true);
