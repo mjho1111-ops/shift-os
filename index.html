@@ -1503,7 +1503,8 @@ function syncUrgentSelectUI() {
   }
   sel.value = val;
 }
-
+let showWhDone = false;
+  
 function render() {
   ensureVocalState();
   syncSundayPattern();
@@ -1612,9 +1613,27 @@ function render() {
       </div>`;
   };
 
-  const whTasks = state.tasks.filter(t => t.status === 'warehouse').sort(sortFn);
-  document.getElementById('wh-count').textContent = whTasks.length;
-  document.getElementById('wh-list').innerHTML = whTasks.length ? whTasks.map(t => cardHTML(t, true)).join('') : `<div style="text-align:center; color:#666; font-size:13px; padding:20px 0;">${T.emptyWh}</div>`;
+  const whAll = state.tasks.filter(t => t.status === 'warehouse').sort(sortFn);
+  const whUndone = whAll.filter(t => !t.done);
+  const whDone = whAll.filter(t => t.done);
+
+  document.getElementById('wh-count').textContent = whUndone.length;
+
+  const whUndoneHTML = whUndone.length
+    ? whUndone.map(t => cardHTML(t, true)).join('')
+    : `<div style="text-align:center; color:#666; font-size:13px; padding:20px 0;">${whDone.length ? '미완료 항목이 없습니다 🎉' : T.emptyWh}</div>`;
+
+  const whDoneHTML = whDone.length ? `
+    <div style="margin-top:12px; border-top:1px dashed #333; padding-top:10px;">
+      <button type="button" id="btn-toggle-wh-done"
+        style="width:100%; background:transparent; border:1px solid #333; color:#888; padding:8px 10px; border-radius:8px; font-size:12px; cursor:pointer; text-align:left;">
+        ${showWhDone ? '▼' : '▶'} 완료된 항목 (${whDone.length}건) · ${showWhDone ? '접기' : '펼쳐보기'}
+      </button>
+      ${showWhDone ? `<div style="margin-top:8px; opacity:0.65;">${whDone.map(t => cardHTML(t, true)).join('')}</div>` : ''}
+    </div>
+  ` : '';
+
+  document.getElementById('wh-list').innerHTML = whUndoneHTML + whDoneHTML;
 
   const urgentTasks = state.tasks.filter(t => !t.done && getDue(t.dueDate)?.urgent).sort(sortFn);
   const uBox = document.getElementById('urgent-box');
@@ -1681,9 +1700,13 @@ document.addEventListener('click', (e) => {
     renderVocalModal();
     document.getElementById('modal-vocal').classList.add('open');
   }
-    else if (btn.id === 'btn-zoom') { cycleZoom(); }
+else if (btn.id === 'btn-zoom') { cycleZoom(); }
   else if (btn.id === 'btn-tab-today') { applyMobileTab('today'); }
   else if (btn.id === 'btn-tab-warehouse') { applyMobileTab('warehouse'); }
+  else if (btn.id === 'btn-toggle-wh-done') {
+    showWhDone = !showWhDone;
+    render();
+  }
   else if (btn.id === 'btn-vocal-cancel-edit') {
     resetVocalForm();
   }
