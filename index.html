@@ -2098,6 +2098,93 @@ if (getBaseVaultUrl()) {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js');
 }
+
+// --- 근무일·휴무일 루틴 하루 1회 자동 추가 ---
+function syncAutoDailyRoutine() {
+  // Firebase 연동 중인데 초기 불러오기가 끝나기 전이면 대기 (다른 기기 데이터 덮어쓰기 방지)
+  if (getBaseVaultUrl() && (typeof isInitialPullDone === 'undefined' || !isInitialPullDone)) {
+    return false;
+  }
+
+  const todayKey = getTodayDateKey();
+  if (state.lastAutoRoutineDate === todayKey) return false;
+  if (!state.routines) return false;
+  if (!Array.isArray(state.tasks)) state.tasks = [];
+
+  const isWork = isWorkDayForDate(new Date());
+  const rawList = isWork ? (state.routines.work || []) : (state.routines.off || []);
+
+  // '오늘 실행판'에 이미 있는 미완료 할 일 제목 목록 (중복 등록 방지)
+  const existingTitles = new Set(
+    state.tasks
+      .filter(t => t.status === 'today' && !t.done)
+      .map(t => String(t.title || '').trim())
+  );
+
+  let addedCount = 0;
+  rawList.forEach((raw, idx) => {
+    let title = '';
+    let priority = 'medium';
+
+    if (isWork) {
+      title = String(raw || '').trim();
+    } else {
+      const parsed = parseOffRoutineItem(raw);
+      title = parsed.text;
+      priority = (parsed.prio || 'Medium').toLowerCase();
+    }
+
+    if (!title || existingTitles.has(title)) return;
+
+    state.tasks.push({
+      id: `rt_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+      title,
+      status: 'today',
+      priority,
+      dueDate: '',
+      category: isWork ? '근무루틴' : '휴무루틴',
+      workEssential: isWork,
+      done: false
+    });
+    existingTitles.add(title);
+    addedCount++;
+  });
+
+  // 오늘 날짜를 state에 기록 (Firebase 동기화로 PC·모바일 중복 실행 방지)
+  state.lastAutoRoutineDate = todayKey;
+  save();
+
+  if (addedCount > 0) {
+    render();
+    showToast(`${isWork ? '⚡ 근무일' : '🔥 휴무일'} 루틴 ${addedCount}건 자동 추가`);
+  }
+  return addedCount > 0;
+}
+
+function startAutoRoutineWatcher() {
+  if (!getBaseVaultUrl()) {
+    syncAutoDailyRoutine();
+  } else {
+    let tries = 0;
+    const waitTimer = setInterval(() => {
+      tries++;
+      if (typeof isInitialPullDone !== 'undefined' && isInitialPullDone) {
+        clearInterval(waitTimer);
+        setTimeout(() => syncAutoDailyRoutine(), 500);
+      } else if (tries >= 30) {
+        clearInterval(waitTimer);
+      }
+    }, 500);
+  }
+
+  // 탭을 열어둔 채 자정을 넘기거나, 앱을 백그라운드에서 다시 열 때 자동 체크
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncAutoDailyRoutine();
+  });
+  setInterval(() => syncAutoDailyRoutine(), 60000);
+}
+
+startAutoRoutineWatcher();
   
 </script>
 </body>
