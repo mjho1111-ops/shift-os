@@ -1144,12 +1144,12 @@ function save(skipCloud = false) {
   const urgentList = state.tasks
     .filter(t => !t.done && getDue(t.dueDate)?.urgent)
     .sort((a, b) => getDue(a.dueDate).diff - getDue(b.dueDate).diff)
-    .slice(0, 5);
+    .slice(0, 10);
   state.widgetUrgent = urgentList.length
     ? urgentList.map(t => `• [${getDue(t.dueDate).text}] ${t.title}`).join('\n')
     : '없음';
-  state.widgetToday = fmt('today', 6);
-  state.widgetWh = fmt('warehouse', 6);
+  state.widgetToday = fmt('today', 10);
+  state.widgetWh = fmt('warehouse', 10);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   if (!skipCloud) pushToCloud();
 }
