@@ -205,6 +205,7 @@
     .btn-sml { background: rgba(124, 58, 237, 0.25); color: #C4B5FD; }
     .btn-icon { background: #1E1E1E; color: #AAA; padding: 4px 7px; font-size: 11px; }
     .btn-gcal { background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid rgba(52, 211, 153, 0.35); padding: 4px 7px; font-size: 11px; }
+    .btn-rt-promote { background: rgba(251, 191, 36, 0.16); color: #FBBF24; border: 1px solid rgba(251, 191, 36, 0.35); padding: 4px 7px; font-size: 11px; }
     
     input[type="text"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
       width: 100%; background: #161616; border: 1px solid #383838; color: white;
@@ -798,6 +799,52 @@ document.getElementById('root').innerHTML = `
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
         <button type="button" class="btn-secondary" onclick="closeModals()">닫기</button>
         <button type="submit" class="btn-primary">추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Promote Warehouse Task to Routine Modal -->
+<div id="modal-to-routine" class="modal-backdrop">
+  <div class="modal-box" style="max-width:420px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0;">🔁 루틴 업무로 등록</h3>
+      <button type="button" class="btn-icon" onclick="closeModals()" style="font-size:14px;">✕</button>
+    </div>
+    <form id="form-to-routine">
+      <input type="hidden" id="tr-task-id" />
+      <div style="margin-bottom:12px;">
+        <label style="font-size:12px; color:#AAA;">루틴 내용</label>
+        <input type="text" id="tr-title" required style="margin-top:4px;" />
+      </div>
+
+      <div style="background:#1A1A1A; border:1px solid #2E2E2E; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#FBBF24; cursor:pointer;">
+          <input type="checkbox" id="tr-add-work" style="width:16px; height:16px;" />
+          ⚡ 근무일 루틴에 추가
+        </label>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#FB923C; cursor:pointer;">
+            <input type="checkbox" id="tr-add-off" checked style="width:16px; height:16px;" />
+            🔥 휴무일 루틴에 추가
+          </label>
+          <select id="tr-off-prio" style="width:110px; padding:5px 8px; font-size:12px;">
+            <option value="Big">1️⃣ Big</option>
+            <option value="Medium" selected>2️⃣ Medium</option>
+            <option value="Small">3️⃣ Small</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#AAA; margin-bottom:14px; cursor:pointer;">
+        <input type="checkbox" id="tr-remove-wh" checked style="width:15px; height:15px;" />
+        등록 후 이번주 창고에서 제거
+      </label>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn-secondary" onclick="closeModals()">취소</button>
+        <button type="submit" class="btn-primary">루틴 등록</button>
       </div>
     </form>
   </div>
@@ -1672,6 +1719,7 @@ function render() {
             <button type="button" class="mini-btn btn-big" data-action="to-today" data-prio="big" data-id="${t.id}">Big</button>
             <button type="button" class="mini-btn btn-med" data-action="to-today" data-prio="medium" data-id="${t.id}">Med</button>
             <button type="button" class="mini-btn btn-sml" data-action="to-today" data-prio="small" data-id="${t.id}">Sml</button>
+            <button type="button" class="mini-btn btn-rt-promote" data-action="to-routine" data-id="${t.id}" title="근무일/휴무일 루틴으로 등록">🔁</button>
           ` : `<button type="button" class="mini-btn btn-icon" data-action="to-wh" data-id="${t.id}">📥</button>`}
           <button type="button" class="mini-btn btn-icon" data-action="edit-task" data-id="${t.id}">✎</button>
           <button type="button" class="mini-btn btn-icon" data-action="del-task" data-id="${t.id}">✕</button>
@@ -1871,6 +1919,19 @@ else if (btn.id === 'btn-zoom') { cycleZoom(); }
       const t = state.tasks.find(x => x.id === id);
       if (t) { pushHistory(); t.status = 'today'; t.priority = btn.dataset.prio; save(); render(); showToast('이동 완료'); }
     }
+    else if (act === 'to-routine') {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) {
+        document.getElementById('tr-task-id').value = t.id;
+        document.getElementById('tr-title').value = t.title;
+        document.getElementById('tr-add-work').checked = false;
+        document.getElementById('tr-add-off').checked = true;
+        const prioMap = { big: 'Big', medium: 'Medium', small: 'Small' };
+        document.getElementById('tr-off-prio').value = prioMap[t.priority] || 'Medium';
+        document.getElementById('tr-remove-wh').checked = true;
+        document.getElementById('modal-to-routine').classList.add('open');
+      }
+    }
     else if (act === 'to-wh') {
       const t = state.tasks.find(x => x.id === id);
       if (t) { pushHistory(); t.status = 'warehouse'; save(); render(); }
@@ -2063,6 +2124,57 @@ document.getElementById('wh-form').addEventListener('submit', (e) => {
   save(); render();
 });
 
+document.getElementById('form-to-routine').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const taskId = document.getElementById('tr-task-id').value;
+  const title = document.getElementById('tr-title').value.trim();
+  const addWork = document.getElementById('tr-add-work').checked;
+  const addOff = document.getElementById('tr-add-off').checked;
+  const offPrio = document.getElementById('tr-off-prio').value || 'Medium';
+  const removeWh = document.getElementById('tr-remove-wh').checked;
+
+  if (!title) return;
+  if (!addWork && !addOff) {
+    showToast('근무일 또는 휴무일 루틴 중 하나 이상 선택해주세요.');
+    return;
+  }
+
+  pushHistory();
+  if (!state.routines) state.routines = { work: [], off: [], chores: [] };
+  if (!Array.isArray(state.routines.work)) state.routines.work = [];
+  if (!Array.isArray(state.routines.off)) state.routines.off = [];
+
+  const addedTargets = [];
+  if (addWork) {
+    if (!state.routines.work.some(s => String(s).trim() === title)) {
+      state.routines.work.push(title);
+      addedTargets.push('근무일');
+    }
+  }
+  if (addOff) {
+    const parsedOff = state.routines.off.map(parseOffRoutineItem);
+    if (!parsedOff.some(item => item.text === title)) {
+      parsedOff.push({ prio: offPrio, text: title });
+      state.routines.off = sortOffRoutineItems(parsedOff).map(item => `[${item.prio}] ${item.text}`);
+      addedTargets.push(`휴무일(${offPrio})`);
+    }
+  }
+
+  if (removeWh && taskId) {
+    state.tasks = state.tasks.filter(t => t.id !== taskId);
+  }
+
+  save();
+  closeModals();
+  render();
+
+  if (addedTargets.length) {
+    showToast(`🔁 ${addedTargets.join(' + ')} 루틴에 등록되었습니다.`);
+  } else {
+    showToast('이미 동일한 루틴이 등록되어 있습니다.');
+  }
+});
+
 document.getElementById('form-task').addEventListener('submit', (e) => {
   e.preventDefault();
   const id = document.getElementById('edit-id').value;
@@ -2116,142 +2228,5 @@ function addRoutine(type) {
     let prio = 'medium', title = raw;
     if (raw.startsWith('[Big]')) { prio = 'big'; title = raw.replace('[Big]', '').trim(); }
     else if (raw.startsWith('[Medium]')) { prio = 'medium'; title = raw.replace('[Medium]', '').trim(); }
-    else if (raw.startsWith('[Small]')) { prio = 'small'; title = raw.replace('[Small]', '').trim(); }
-    if (!state.tasks.some(t => t.status === 'today' && t.title === title && !t.done)) {
-      state.tasks.push({ id: 't_' + Date.now() + '_' + i, title, status: 'today', priority: prio, dueDate: '', category: type === 'chores' ? T.catChore : '', workEssential: type === 'work', done: false });
-      cnt++;
-    }
-  });
-  save(); render(); showToast(`${cnt}개 루틴이 추가되었습니다. (Ctrl+Z로 취소 가능)`);
-}
-let mobileTab = localStorage.getItem('shift_os_mtab') || 'today';
-function applyMobileTab(tab) {
-  mobileTab = tab;
-  localStorage.setItem('shift_os_mtab', tab);
-  const board = document.getElementById('mobile-board');
-  if (board) board.setAttribute('data-tab', tab);
-  document.getElementById('btn-tab-today')?.classList.toggle('active', tab === 'today');
-  document.getElementById('btn-tab-warehouse')?.classList.toggle('active', tab === 'warehouse');
-}
-applyMobileTab(mobileTab);
-  
-  // --- 기기별 화면 배율 조절 (100% -> 85% -> 70% -> 60%) ---
-const ZOOM_STEPS = [1, 0.85, 0.7, 0.6];
-let currentZoom = parseFloat(localStorage.getItem('shift_os_zoom')) || 1;
-
-function applyZoom(val) {
-  currentZoom = val;
-  document.documentElement.style.zoom = val;
-  localStorage.setItem('shift_os_zoom', String(val));
-  const btn = document.getElementById('btn-zoom');
-  if (btn) btn.textContent = `🔍 ${Math.round(val * 100)}%`;
-}
-
-function cycleZoom() {
-  const idx = ZOOM_STEPS.indexOf(currentZoom);
-  const next = ZOOM_STEPS[(idx + 1) % ZOOM_STEPS.length];
-  applyZoom(next);
-  showToast(`화면 배율: ${Math.round(next * 100)}%`);
-}
-
-applyZoom(currentZoom);
-  
-render();
-if (getBaseVaultUrl()) {
-  pullFromCloud(true);
-}
-  
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js');
-}
-
-// --- 근무일·휴무일 루틴 하루 1회 자동 추가 ---
-function syncAutoDailyRoutine() {
-  // Firebase 연동 중인데 초기 불러오기가 끝나기 전이면 대기 (다른 기기 데이터 덮어쓰기 방지)
-  if (getBaseVaultUrl() && (typeof isInitialPullDone === 'undefined' || !isInitialPullDone)) {
-    return false;
-  }
-
-  const todayKey = getTodayDateKey();
-  if (state.lastAutoRoutineDate === todayKey) return false;
-  if (!state.routines) return false;
-  if (!Array.isArray(state.tasks)) state.tasks = [];
-
-  const isWork = isWorkDayForDate(new Date());
-  const rawList = isWork ? (state.routines.work || []) : (state.routines.off || []);
-
-  // '오늘 실행판'에 이미 있는 미완료 할 일 제목 목록 (중복 등록 방지)
-  const existingTitles = new Set(
-    state.tasks
-      .filter(t => t.status === 'today' && !t.done)
-      .map(t => String(t.title || '').trim())
-  );
-
-  let addedCount = 0;
-  rawList.forEach((raw, idx) => {
-    let title = '';
-    let priority = 'medium';
-
-    if (isWork) {
-      title = String(raw || '').trim();
-    } else {
-      const parsed = parseOffRoutineItem(raw);
-      title = parsed.text;
-      priority = (parsed.prio || 'Medium').toLowerCase();
-    }
-
-    if (!title || existingTitles.has(title)) return;
-
-    state.tasks.push({
-      id: `rt_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
-      title,
-      status: 'today',
-      priority,
-      dueDate: '',
-      category: isWork ? '근무루틴' : '휴무루틴',
-      workEssential: isWork,
-      done: false
-    });
-    existingTitles.add(title);
-    addedCount++;
-  });
-
-  // 오늘 날짜를 state에 기록 (Firebase 동기화로 PC·모바일 중복 실행 방지)
-  state.lastAutoRoutineDate = todayKey;
-  save();
-
-  if (addedCount > 0) {
-    render();
-    showToast(`${isWork ? '⚡ 근무일' : '🔥 휴무일'} 루틴 ${addedCount}건 자동 추가`);
-  }
-  return addedCount > 0;
-}
-
-function startAutoRoutineWatcher() {
-  if (!getBaseVaultUrl()) {
-    syncAutoDailyRoutine();
-  } else {
-    let tries = 0;
-    const waitTimer = setInterval(() => {
-      tries++;
-      if (typeof isInitialPullDone !== 'undefined' && isInitialPullDone) {
-        clearInterval(waitTimer);
-        setTimeout(() => syncAutoDailyRoutine(), 500);
-      } else if (tries >= 30) {
-        clearInterval(waitTimer);
-      }
-    }, 500);
-  }
-
-  // 탭을 열어둔 채 자정을 넘기거나, 앱을 백그라운드에서 다시 열 때 자동 체크
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') syncAutoDailyRoutine();
-  });
-  setInterval(() => syncAutoDailyRoutine(), 60000);
-}
-
-startAutoRoutineWatcher();
-  
-</script>
-</body>
-</html>
+    else if (raw.startsWith('[Small]'
+미리보기에는 파일의 시작 부분이 표시됩니다. 나머지 내용을 보려면 다운로드하세요.
