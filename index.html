@@ -906,7 +906,7 @@ document.getElementById('root').innerHTML = `
 
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
           <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#FB923C; cursor:pointer;">
-            <input type="checkbox" id="tr-add-off" checked style="width:16px; height:16px;" />
+            <input type="checkbox" id="tr-add-off" style="width:16px; height:16px;" />
             🔥 휴무일 루틴에 추가
           </label>
           <div style="display:flex; gap:4px;">
@@ -926,7 +926,7 @@ document.getElementById('root').innerHTML = `
       </div>
 
       <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#AAA; margin-bottom:14px; cursor:pointer;">
-        <input type="checkbox" id="tr-remove-wh" checked style="width:15px; height:15px;" />
+        <input type="checkbox" id="tr-remove-wh" style="width:15px; height:15px;" />
         등록 후 이번주 창고에서 제거
       </label>
 
@@ -2133,11 +2133,11 @@ else if (btn.id === 'btn-zoom') { cycleZoom(); }
         document.getElementById('tr-task-id').value = t.id;
         document.getElementById('tr-title').value = t.title;
         document.getElementById('tr-add-work').checked = false;
-        document.getElementById('tr-add-off').checked = true;
+        document.getElementById('tr-add-off').checked = false;
         const prioMap = { big: 'Big', medium: 'Medium', small: 'Small' };
         document.getElementById('tr-off-prio').value = prioMap[t.priority] || 'Medium';
         document.getElementById('tr-off-time').value = t.timeSlot || '';
-        document.getElementById('tr-remove-wh').checked = true;
+        document.getElementById('tr-remove-wh').checked = false;
         document.getElementById('modal-to-routine').classList.add('open');
       }
     }
