@@ -2362,10 +2362,6 @@ document.getElementById('form-to-routine').addEventListener('submit', (e) => {
   const removeWh = document.getElementById('tr-remove-wh').checked;
 
   if (!title) return;
-  if (!addWork && !addOff) {
-    showToast('근무일 또는 휴무일 루틴 중 하나 이상 선택해주세요.');
-    return;
-  }
 
   pushHistory();
   if (!state.routines) state.routines = { work: [], off: [], chores: [] };
@@ -2389,8 +2385,37 @@ document.getElementById('form-to-routine').addEventListener('submit', (e) => {
     }
   }
 
-  if (removeWh && taskId) {
-    state.tasks = state.tasks.filter(t => t.id !== taskId);
+  // 둘 다 체크 해제된 경우: 오늘 실행판(today)으로 바로 추가
+  let addedToToday = false;
+  if (!addWork && !addOff) {
+    const existingTask = taskId ? state.tasks.find(t => t.id === taskId) : null;
+    if (existingTask && removeWh) {
+      existingTask.title = title;
+      existingTask.status = 'today';
+      existingTask.priority = (offPrio || 'Medium').toLowerCase();
+      existingTask.timeSlot = offTime || '';
+      addedToToday = true;
+    } else if (!state.tasks.some(t => t.status === 'today' && t.title === title && !t.done)) {
+      state.tasks.unshift({
+        id: 't_' + Date.now(),
+        title,
+        status: 'today',
+        priority: (offPrio || 'Medium').toLowerCase(),
+        timeSlot: offTime || '',
+        dueDate: existingTask ? (existingTask.dueDate || '') : '',
+        category: existingTask ? (existingTask.category || '') : '',
+        workEssential: false,
+        done: false
+      });
+      addedToToday = true;
+    }
+    if (removeWh && taskId && existingTask && existingTask.status !== 'today') {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+    }
+  } else {
+    if (removeWh && taskId) {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+    }
   }
 
   save();
@@ -2399,6 +2424,8 @@ document.getElementById('form-to-routine').addEventListener('submit', (e) => {
 
   if (addedTargets.length) {
     showToast(`🔁 ${addedTargets.join(' + ')} 루틴에 등록되었습니다.`);
+  } else if (!addWork && !addOff) {
+    showToast(addedToToday ? '🔥 오늘 실행판에 추가되었습니다.' : '이미 오늘 실행판에 동일한 할 일이 있습니다.');
   } else {
     showToast('이미 동일한 루틴이 등록되어 있습니다.');
   }
