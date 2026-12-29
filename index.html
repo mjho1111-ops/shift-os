@@ -184,21 +184,21 @@
     
     .task-item {
       background: var(--bg-item); border: 1px solid var(--border); border-radius: 8px;
-      padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding: 12px; margin-bottom: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 10px;
     }
-    .task-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; }
+    .task-left { display: flex; align-items: flex-start; gap: 10px; flex: 1 1 200px; min-width: 180px; }
     .task-checkbox { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--blue); cursor: pointer; flex-shrink: 0; }
-    .task-title { font-size: 14px; word-break: break-word; }
+    .task-title { font-size: 14px; word-break: keep-all; overflow-wrap: break-word; }
     .task-done { text-decoration: line-through; color: #666; }
     .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-    .tag { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #191919; border: 1px solid #383838; color: #BBB; }
+    .tag { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #191919; border: 1px solid #383838; color: #BBB; white-space: nowrap; }
     .due-overdue { border-left: 4px solid #EF4444 !important; background: rgba(239, 68, 68, 0.14) !important; }
     .due-today { border-left: 4px solid #F97316 !important; background: rgba(249, 115, 22, 0.14) !important; }
     .due-soon { border-left: 4px solid #EAB308 !important; background: rgba(234, 179, 8, 0.10) !important; }
     .badge-overdue { background: #DC2626; color: white; border: none; font-weight: 700; }
     .badge-today { background: #EA580C; color: white; border: none; font-weight: 700; }
     .badge-soon { background: rgba(234, 179, 8, 0.25); color: #FDE047; border-color: rgba(234, 179, 8, 0.5); }
-    .actions { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .actions { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
     .mini-btn { padding: 5px 7px; font-size: 11px; border-radius: 5px; }
     .btn-big { background: rgba(37, 99, 235, 0.25); color: #93C5FD; }
     .btn-med { background: rgba(5, 150, 105, 0.25); color: #6EE7B7; }
