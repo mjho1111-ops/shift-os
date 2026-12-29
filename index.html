@@ -126,7 +126,13 @@
 
     .cal-day-head { padding: 0 6px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
     .cal-day-num { font-weight: 700; font-size: 12px; }
-    .cal-day-num.sun { color: #F87171; }
+    .cal-day-num.sun, .cal-day-num.holiday { color: #F87171; }
+    .cal-holiday-label {
+      font-size: 9px; font-weight: 700; color: #FCA5A5;
+      background: rgba(239, 68, 68, 0.18);
+      padding: 1px 4px; margin: 0 4px 2px; border-radius: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .cal-day-num.sat { color: #60A5FA; }
     .cal-add-hint { font-size: 10px; color: #777; }
 
@@ -346,8 +352,8 @@
 <div id="toast"></div>
 
 <script>
-const PRESET_FIREBASE_URL = "";
-const PRESET_SECRET_KEY = "";
+const PRESET_FIREBASE_URL = "https://my-shift-os-default-rtdb.firebaseio.com";
+const PRESET_SECRET_KEY = "220702";
 const STORAGE_KEY = "shift_os_v13";
 
 const T = {
@@ -447,7 +453,7 @@ document.getElementById('root').innerHTML = `
           <button type="button" id="cal-next" class="btn-secondary" style="padding:3px 9px; font-size:12px;">▶</button>
         </div>
       </div>
-      <span style="font-size:11px; color:#93C5FD;">💼 파란 막대: 근무일 | 🟢 초록 배지: 구글 캘린더 일정 | 🟠 주황 배지: 마감 할 일</span>
+      <span style="font-size:11px; color:#93C5FD;">🔴 공휴일 | 💼 파란 막대: 근무일 | 🟢 구글 캘린더 | 🟠 마감 할 일</span>
     </div>
     <div class="inline-cal-card">
       <div class="cal-dow-row">
@@ -1028,12 +1034,15 @@ function ensureVocalState() {
 
 let state = INITIAL_STATE;
 let gcalEvents = [];
+let holidays = {};
 try {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) state = { ...INITIAL_STATE, ...JSON.parse(saved) };
   ensureVocalState();
   const savedGcal = localStorage.getItem(STORAGE_KEY + '_gcal');
   if (savedGcal) gcalEvents = JSON.parse(savedGcal);
+  const savedHolidays = localStorage.getItem(STORAGE_KEY + '_holidays');
+  if (savedHolidays) holidays = JSON.parse(savedHolidays);
 } catch (e) {}
 
 // --- Firebase REST Sync Engine ---
@@ -1102,6 +1111,12 @@ async function pullFromCloud(silent = true, forceOverwriteLocal = false) {
       if (Array.isArray(vaultData.gcal_events)) {
         gcalEvents = vaultData.gcal_events;
         localStorage.setItem(STORAGE_KEY + '_gcal', JSON.stringify(gcalEvents));
+        needsRender = true;
+      }
+
+      if (vaultData.holidays && typeof vaultData.holidays === 'object') {
+        holidays = vaultData.holidays;
+        localStorage.setItem(STORAGE_KEY + '_holidays', JSON.stringify(holidays));
         needsRender = true;
       }
 
@@ -1446,6 +1461,11 @@ function renderInlineCalendar() {
         workBarHtml = `<div class="${barCls}">${isStart ? '💼 근무' : '&nbsp;'}</div>`;
       }
 
+      const holidayName = holidays[dateKey] || '';
+      const holidayHtml = holidayName
+        ? `<div class="cal-holiday-label" title="${escapeHTML(holidayName)}">${escapeHTML(holidayName)}</div>`
+        : '';
+
       const dayGcal = (gcalEvents || []).filter(ev => ev.date === dateKey);
       const gcalHtml = dayGcal.map(ev => `<div class="cal-gcal-event" title="[구글 캘린더] ${ev.title}">${ev.title}</div>`).join('');
 
@@ -1455,9 +1475,10 @@ function renderInlineCalendar() {
       cellsHtml += `
         <div class="cal-cell ${isOtherMonth ? 'other-month' : ''} ${isToday ? 'is-today' : ''} ${isWork ? 'is-work-bg' : ''}" onclick="openTaskModalForDate('${dateKey}')" title="${dateKey} 일정 추가">
           <div class="cal-day-head">
-            <span class="cal-day-num ${dow===0?'sun':dow===6?'sat':''}">${cellDate.getDate()}</span>
+            <span class="cal-day-num ${dow===0 || holidayName ? 'sun holiday' : dow===6 ? 'sat' : ''}">${cellDate.getDate()}</span>
             <span class="cal-add-hint">+</span>
           </div>
+          ${holidayHtml}
           ${workBarHtml}
           ${gcalHtml}
           ${eventsHtml}
@@ -2233,8 +2254,4 @@ startAutoRoutineWatcher();
   
 </script>
 </body>
-</html>
-    
-  </body>
-  
 </html>
