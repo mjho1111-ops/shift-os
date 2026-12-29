@@ -205,6 +205,39 @@
     .btn-sml { background: rgba(124, 58, 237, 0.25); color: #C4B5FD; }
     .btn-icon { background: #1E1E1E; color: #AAA; padding: 4px 7px; font-size: 11px; }
     .btn-gcal { background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid rgba(52, 211, 153, 0.35); padding: 4px 7px; font-size: 11px; }
+    .btn-rt-promote { background: rgba(251, 191, 36, 0.16); color: #FBBF24; border: 1px solid rgba(251, 191, 36, 0.35); padding: 4px 7px; font-size: 11px; }
+    .btn-leave { border-color: rgba(45, 212, 191, 0.45); color: #5EEAD4; background: rgba(20, 184, 166, 0.12); }
+    .btn-leave.active { background: rgba(20, 184, 166, 0.28); color: #99F6E4; border-color: #2DD4BF; }
+    .work-bar.is-leave {
+      background: linear-gradient(90deg, rgba(20, 184, 166, 0.34), rgba(45, 212, 191, 0.24));
+      border-color: rgba(45, 212, 191, 0.55); border-left-color: #2DD4BF; color: #99F6E4;
+    }
+    .off-view-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-top: 12px; padding: 6px 10px; background: #181818; border: 1px solid #2E2E2E; border-radius: 8px;
+    }
+    .off-view-group { display: flex; gap: 4px; }
+    .off-view-btn {
+      padding: 5px 10px; font-size: 11px; border-radius: 6px;
+      background: transparent; color: #9B9B9B; border: 1px solid transparent;
+    }
+    .off-view-btn.active {
+      background: rgba(37, 99, 235, 0.25); color: #93C5FD; border-color: rgba(96, 165, 250, 0.45);
+    }
+    .btn-time-slot {
+      background: #232323; color: #A3A3A3; border: 1px solid #3A3A3A;
+      padding: 4px 7px; font-size: 11px;
+    }
+    .btn-time-slot.ts-morning { background: rgba(245, 158, 11, 0.18); color: #FCD34D; border-color: rgba(251, 191, 36, 0.4); }
+    .btn-time-slot.ts-afternoon { background: rgba(14, 165, 233, 0.18); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.4); }
+    .btn-time-slot.ts-evening { background: rgba(139, 92, 246, 0.2); color: #C4B5FD; border-color: rgba(167, 139, 250, 0.4); }
+    .tag-prio-big { background: rgba(37, 99, 235, 0.22); color: #93C5FD; border-color: rgba(96, 165, 250, 0.4); font-weight: 700; }
+    .tag-prio-med { background: rgba(5, 150, 105, 0.22); color: #6EE7B7; border-color: rgba(52, 211, 153, 0.4); }
+    .tag-prio-sml { background: rgba(124, 58, 237, 0.22); color: #DDD6FE; border-color: rgba(167, 139, 250, 0.4); }
+    .rt-time-sel {
+      width: 78px !important; padding: 6px 4px !important; font-size: 11px !important;
+      flex-shrink: 0; border-radius: 6px; background: #1E1E1E; color: #D4D4D4;
+    }
     
     input[type="text"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
       width: 100%; background: #161616; border: 1px solid #383838; color: white;
@@ -417,6 +450,7 @@ document.getElementById('root').innerHTML = `
       <button type="button" id="btn-undo" class="btn-tool" disabled title="Ctrl+Z (실행 취소)">↩ ${T.undoBtn}</button>
 
       
+      <button type="button" id="btn-leave-today" class="btn-tool btn-leave hidden" title="근무일에 연차 사용 시 휴무일 실행판(시간대별)으로 일시 전환">🏖️ 오늘 연차</button>
       <div class="mode-group">
         <button type="button" id="btn-mode-off" class="mode-btn active-off">🔥 ${T.offMode}</button>
         <button type="button" id="btn-mode-work" class="mode-btn">💼 ${T.workMode}</button>
@@ -562,23 +596,61 @@ document.getElementById('root').innerHTML = `
       </div>
 
       <div id="view-off">
-        <div class="prio-header">
-          <span class="prio-badge" style="background:#1E3A8A; color:#93C5FD;">${T.bigTitle}</span>
-          <span id="cnt-big" style="font-size:12px; color:#888;">0</span>
+        <div class="off-view-bar">
+          <span style="font-size:11px; color:#888;">보기 방식 (휴무일 전용)</span>
+          <div class="off-view-group">
+            <button type="button" id="btn-off-view-time" class="off-view-btn active">⏰ 시간대별</button>
+            <button type="button" id="btn-off-view-prio" class="off-view-btn">📊 중요도별</button>
+          </div>
         </div>
-        <div id="list-big"></div>
 
-        <div class="prio-header">
-          <span class="prio-badge" style="background:#064E3B; color:#6EE7B7;">${T.medTitle}</span>
-          <span id="cnt-medium" style="font-size:12px; color:#888;">0</span>
-        </div>
-        <div id="list-medium"></div>
+        <div id="view-off-time">
+          <div class="prio-header">
+            <span class="prio-badge" style="background:rgba(245,158,11,0.22); color:#FCD34D;">🌅 오전</span>
+            <span id="cnt-time-morning" style="font-size:12px; color:#888;">0</span>
+          </div>
+          <div id="list-time-morning"></div>
 
-        <div class="prio-header">
-          <span class="prio-badge" style="background:#4C1D95; color:#DDD6FE;">${T.smlTitle}</span>
-          <span id="cnt-small" style="font-size:12px; color:#888;">0</span>
+          <div class="prio-header">
+            <span class="prio-badge" style="background:rgba(14,165,233,0.22); color:#7DD3FC;">☀️ 오후</span>
+            <span id="cnt-time-afternoon" style="font-size:12px; color:#888;">0</span>
+          </div>
+          <div id="list-time-afternoon"></div>
+
+          <div class="prio-header">
+            <span class="prio-badge" style="background:rgba(139,92,246,0.24); color:#C4B5FD;">🌙 저녁</span>
+            <span id="cnt-time-evening" style="font-size:12px; color:#888;">0</span>
+          </div>
+          <div id="list-time-evening"></div>
+
+          <div id="wrap-time-unset">
+            <div class="prio-header">
+              <span class="prio-badge" style="background:#2A2A2A; color:#BBB;">📌 시간 미지정 (수시)</span>
+              <span id="cnt-time-unset" style="font-size:12px; color:#888;">0</span>
+            </div>
+            <div id="list-time-unset"></div>
+          </div>
         </div>
-        <div id="list-small"></div>
+
+        <div id="view-off-prio" class="hidden">
+          <div class="prio-header">
+            <span class="prio-badge" style="background:#1E3A8A; color:#93C5FD;">${T.bigTitle}</span>
+            <span id="cnt-big" style="font-size:12px; color:#888;">0</span>
+          </div>
+          <div id="list-big"></div>
+
+          <div class="prio-header">
+            <span class="prio-badge" style="background:#064E3B; color:#6EE7B7;">${T.medTitle}</span>
+            <span id="cnt-medium" style="font-size:12px; color:#888;">0</span>
+          </div>
+          <div id="list-medium"></div>
+
+          <div class="prio-header">
+            <span class="prio-badge" style="background:#4C1D95; color:#DDD6FE;">${T.smlTitle}</span>
+            <span id="cnt-small" style="font-size:12px; color:#888;">0</span>
+          </div>
+          <div id="list-small"></div>
+        </div>
       </div>
 
       <div id="view-work" class="hidden" style="margin-top:12px;">
@@ -749,6 +821,15 @@ document.getElementById('root').innerHTML = `
           </select>
         </div>
       </div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12px; color:#AAA;">시간대 (휴무일 실행판용)</label>
+        <select id="edit-time-slot" style="margin-top:4px;">
+          <option value="">📌 시간 미지정 (수시)</option>
+          <option value="morning">🌅 오전</option>
+          <option value="afternoon">☀️ 오후</option>
+          <option value="evening">🌙 저녁</option>
+        </select>
+      </div>
       <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin:12px 0;">
         <input type="checkbox" id="edit-work-ess" style="width:16px; height:16px;" />
         💼 근무일 15분 모드에도 표시
@@ -798,6 +879,60 @@ document.getElementById('root').innerHTML = `
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
         <button type="button" class="btn-secondary" onclick="closeModals()">닫기</button>
         <button type="submit" class="btn-primary">추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Promote Warehouse Task to Routine Modal -->
+<div id="modal-to-routine" class="modal-backdrop">
+  <div class="modal-box" style="max-width:420px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0;">🔁 루틴 업무로 등록</h3>
+      <button type="button" class="btn-icon" onclick="closeModals()" style="font-size:14px;">✕</button>
+    </div>
+    <form id="form-to-routine">
+      <input type="hidden" id="tr-task-id" />
+      <div style="margin-bottom:12px;">
+        <label style="font-size:12px; color:#AAA;">루틴 내용</label>
+        <input type="text" id="tr-title" required style="margin-top:4px;" />
+      </div>
+
+      <div style="background:#1A1A1A; border:1px solid #2E2E2E; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#FBBF24; cursor:pointer;">
+          <input type="checkbox" id="tr-add-work" style="width:16px; height:16px;" />
+          ⚡ 근무일 루틴에 추가
+        </label>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#FB923C; cursor:pointer;">
+            <input type="checkbox" id="tr-add-off" checked style="width:16px; height:16px;" />
+            🔥 휴무일 루틴에 추가
+          </label>
+          <div style="display:flex; gap:4px;">
+            <select id="tr-off-prio" style="width:94px; padding:5px 6px; font-size:11px;">
+              <option value="Big">1️⃣ Big</option>
+              <option value="Medium" selected>2️⃣ Medium</option>
+              <option value="Small">3️⃣ Small</option>
+            </select>
+            <select id="tr-off-time" style="width:86px; padding:5px 6px; font-size:11px;">
+              <option value="">수시</option>
+              <option value="morning">🌅 오전</option>
+              <option value="afternoon">☀️ 오후</option>
+              <option value="evening">🌙 저녁</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#AAA; margin-bottom:14px; cursor:pointer;">
+        <input type="checkbox" id="tr-remove-wh" checked style="width:15px; height:15px;" />
+        등록 후 이번주 창고에서 제거
+      </label>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn-secondary" onclick="closeModals()">취소</button>
+        <button type="submit" class="btn-primary">루틴 등록</button>
       </div>
     </form>
   </div>
@@ -949,6 +1084,8 @@ function escapeHTML(str) {
 
 const INITIAL_STATE = {
   mode: isWorkDayForDate(new Date()) ? 'work' : 'off',
+  offViewMode: 'time',
+  leaveDates: [],
   lastAutoModeDate: '',
   pattern: '4day', lastAutoSunday: '',
   urgentDays: 7,
@@ -1179,11 +1316,31 @@ function syncSundayPattern() {
   }
 }
 
-// --- Auto Work/Off Mode by Today's Shift ---
+const TIME_SLOT_META = {
+  morning:   { label: '🌅 오전', cls: 'ts-morning', next: 'afternoon', tag: '[오전]' },
+  afternoon: { label: '☀️ 오후', cls: 'ts-afternoon', next: 'evening', tag: '[오후]' },
+  evening:   { label: '🌙 저녁', cls: 'ts-evening', next: '', tag: '[저녁]' },
+  '':        { label: '⏰ 수시', cls: '', next: 'morning', tag: '' }
+};
+
+function isLeaveDate(dateKey) {
+  return Array.isArray(state.leaveDates) && state.leaveDates.includes(dateKey);
+}
+
+function getDateKeyFromObj(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function isEffectiveWorkDay(dateObj) {
+  const d = dateObj || new Date();
+  return isWorkDayForDate(d) && !isLeaveDate(getDateKeyFromObj(d));
+}
+
+// --- Auto Work/Off Mode by Today's Shift (respects Annual Leave) ---
 function syncAutoWorkOffMode() {
   const todayKey = getTodayDateKey();
   if (state.lastAutoModeDate !== todayKey) {
-    state.mode = isWorkDayForDate(new Date()) ? 'work' : 'off';
+    state.mode = isEffectiveWorkDay(new Date()) ? 'work' : 'off';
     state.lastAutoModeDate = todayKey;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     return true;
@@ -1243,11 +1400,23 @@ let rtDraft = { work: [], off: [], chores: [] };
 const PRIO_ORDER = { Big: 0, Medium: 1, Small: 2 };
 
 function parseOffRoutineItem(raw) {
-  const s = String(raw || '').trim();
-  if (s.startsWith('[Big]')) return { prio: 'Big', text: s.replace(/^\[Big\]\s*/, '').trim() };
-  if (s.startsWith('[Medium]')) return { prio: 'Medium', text: s.replace(/^\[Medium\]\s*/, '').trim() };
-  if (s.startsWith('[Small]')) return { prio: 'Small', text: s.replace(/^\[Small\]\s*/, '').trim() };
-  return { prio: 'Medium', text: s };
+  let s = String(raw || '').trim();
+  let prio = 'Medium';
+  if (s.startsWith('[Big]')) { prio = 'Big'; s = s.replace(/^\[Big\]\s*/, '').trim(); }
+  else if (s.startsWith('[Medium]')) { prio = 'Medium'; s = s.replace(/^\[Medium\]\s*/, '').trim(); }
+  else if (s.startsWith('[Small]')) { prio = 'Small'; s = s.replace(/^\[Small\]\s*/, '').trim(); }
+
+  let timeSlot = '';
+  if (s.startsWith('[오전]')) { timeSlot = 'morning'; s = s.replace(/^\[오전\]\s*/, '').trim(); }
+  else if (s.startsWith('[오후]')) { timeSlot = 'afternoon'; s = s.replace(/^\[오후\]\s*/, '').trim(); }
+  else if (s.startsWith('[저녁]')) { timeSlot = 'evening'; s = s.replace(/^\[저녁\]\s*/, '').trim(); }
+
+  return { prio, timeSlot, text: s };
+}
+
+function formatOffRoutineItem(item) {
+  const tTag = (TIME_SLOT_META[item.timeSlot || ''] || TIME_SLOT_META['']).tag;
+  return `[${item.prio || 'Medium'}]${tTag} ${(item.text || '').trim()}`;
 }
 
 function sortOffRoutineItems(items) {
@@ -1302,6 +1471,12 @@ function renderRoutineModalLists() {
             <option value="Big" ${item.prio === 'Big' ? 'selected' : ''}>Big</option>
             <option value="Medium" ${item.prio === 'Medium' ? 'selected' : ''}>Medium</option>
             <option value="Small" ${item.prio === 'Small' ? 'selected' : ''}>Small</option>
+          </select>
+          <select class="rt-time-sel" data-rt-time="${idx}">
+            <option value="" ${!item.timeSlot ? 'selected' : ''}>수시</option>
+            <option value="morning" ${item.timeSlot === 'morning' ? 'selected' : ''}>🌅 오전</option>
+            <option value="afternoon" ${item.timeSlot === 'afternoon' ? 'selected' : ''}>☀️ 오후</option>
+            <option value="evening" ${item.timeSlot === 'evening' ? 'selected' : ''}>🌙 저녁</option>
           </select>
           <input type="text" value="${escapeHTML(item.text)}" data-rt-edit="off" data-idx="${idx}" />
           <button type="button" class="mini-btn btn-icon" data-action="rt-del" data-type="off" data-idx="${idx}">✕</button>
@@ -1410,6 +1585,7 @@ function openTaskModalForDate(clickedDate) {
   document.getElementById('edit-priority').value = 'medium';
   document.getElementById('edit-due').value = clickedDate;
   document.getElementById('edit-cat').value = '';
+  document.getElementById('edit-time-slot').value = '';
   document.getElementById('edit-work-ess').checked = false;
   document.getElementById('modal-task').classList.add('open');
   setTimeout(() => document.getElementById('edit-title').focus(), 60);
@@ -1449,7 +1625,10 @@ function renderInlineCalendar() {
       const nextWork = (dow < 6) && isWorkDayForDate(nextDate);
 
       let workBarHtml = '';
-      if (isWork) {
+      const isLeave = isWork && isLeaveDate(dateKey);
+      if (isLeave) {
+        workBarHtml = `<div class="work-bar start end is-leave">🏖️ 연차</div>`;
+      } else if (isWork) {
         const isStart = !prevWork;
         const isEnd = !nextWork;
         let barCls = 'work-bar';
@@ -1650,9 +1829,20 @@ function render() {
     if (da) return -1; if (db) return 1; return 0;
   };
 
+  const isOffNow = state.mode === 'off';
+  const offView = state.offViewMode || 'time';
+  const prioBadgeMap = {
+    big: '<span class="tag tag-prio-big">1️⃣ Big</span>',
+    medium: '<span class="tag tag-prio-med">2️⃣ Med</span>',
+    small: '<span class="tag tag-prio-sml">3️⃣ Sml</span>'
+  };
+
   const cardHTML = (t, isWh) => {
     const due = getDue(t.dueDate);
     const gcalHref = buildGoogleCalendarHref(t.title, t.dueDate);
+    const tsMeta = TIME_SLOT_META[t.timeSlot || ''] || TIME_SLOT_META[''];
+    const showTimeCtrl = !isWh && isOffNow;
+    const showPrioTag = showTimeCtrl && offView === 'time';
     return `
       <div class="task-item ${(!t.done && due) ? due.cls : ''}">
         <div class="task-left">
@@ -1660,6 +1850,7 @@ function render() {
           <div style="min-width:0; flex:1;">
             <div class="task-title ${t.done ? 'task-done' : ''}">${linkifyText(t.title)}</div>
             <div class="tags">
+              ${showPrioTag ? (prioBadgeMap[t.priority || 'medium'] || '') : ''}
               ${due ? `<span class="tag ${due.badge}">⏰ ${due.text}</span>` : ''}
               ${t.category ? `<span class="tag">${t.category}</span>` : ''}
               ${t.workEssential && !isWh ? `<span class="tag" style="color:#FBBF24;">💼 ${T.workEssentialBadge}</span>` : ''}
@@ -1667,11 +1858,13 @@ function render() {
           </div>
         </div>
         <div class="actions">
+          ${showTimeCtrl ? `<button type="button" class="mini-btn btn-time-slot ${tsMeta.cls}" data-action="cycle-time" data-id="${t.id}" title="클릭하여 시간대 변경 (오전→오후→저녁→수시)">${tsMeta.label}</button>` : ''}
           <a href="${gcalHref}" target="_blank" rel="noopener noreferrer" class="link-btn mini-btn btn-gcal" title="구글 캘린더에 일정 추가">📅</a>
           ${isWh ? `
             <button type="button" class="mini-btn btn-big" data-action="to-today" data-prio="big" data-id="${t.id}">Big</button>
             <button type="button" class="mini-btn btn-med" data-action="to-today" data-prio="medium" data-id="${t.id}">Med</button>
             <button type="button" class="mini-btn btn-sml" data-action="to-today" data-prio="small" data-id="${t.id}">Sml</button>
+            <button type="button" class="mini-btn btn-rt-promote" data-action="to-routine" data-id="${t.id}" title="근무일/휴무일 루틴으로 등록">🔁</button>
           ` : `<button type="button" class="mini-btn btn-icon" data-action="to-wh" data-id="${t.id}">📥</button>`}
           <button type="button" class="mini-btn btn-icon" data-action="edit-task" data-id="${t.id}">✎</button>
           <button type="button" class="mini-btn btn-icon" data-action="del-task" data-id="${t.id}">✕</button>
@@ -1727,18 +1920,60 @@ function render() {
   const activeRemain = activeModeTasks.length - activeDone;
   document.getElementById('header-today-stat').textContent = `📋 오늘 할 일 남음 ${activeRemain}건 (완료 ${activeDone}/${activeModeTasks.length})`;
 
+  const todayKeyNow = getTodayDateKey();
+  const isScheduledWorkToday = isWorkDayForDate(new Date());
+  const isLeaveToday = isScheduledWorkToday && isLeaveDate(todayKeyNow);
+  const leaveBtn = document.getElementById('btn-leave-today');
+  if (leaveBtn) {
+    leaveBtn.classList.toggle('hidden', !isScheduledWorkToday);
+    leaveBtn.classList.toggle('active', isLeaveToday);
+    leaveBtn.textContent = isLeaveToday ? '🏖️ 연차 ON' : '🏖️ 오늘 연차';
+  }
+  if (isLeaveToday) {
+    document.getElementById('shift-phase-badge').textContent = `${cycleInfo.badgeText} · 🏖️ 오늘 연차`;
+  }
+
   document.getElementById('btn-mode-off').className = isOff ? 'mode-btn active-off' : 'mode-btn';
   document.getElementById('btn-mode-work').className = !isOff ? 'mode-btn active-work' : 'mode-btn';
-  document.getElementById('board-heading').innerHTML = `${isOff ? '🔥 ' + T.offMode : '💼 ' + T.workMode} (<span id="today-count">${activeDone}/${activeModeTasks.length}</span>)`;
+  const offTitleLabel = isLeaveToday ? `🏖️ 연차 · ${T.offMode}` : `🔥 ${T.offMode}`;
+  document.getElementById('board-heading').innerHTML = `${isOff ? offTitleLabel : '💼 ' + T.workMode} (<span id="today-count">${activeDone}/${activeModeTasks.length}</span>)`;
   document.getElementById('view-off').classList.toggle('hidden', !isOff);
   document.getElementById('view-work').classList.toggle('hidden', isOff);
 
   if (isOff) {
-    ['big', 'medium', 'small'].forEach(p => {
-      const items = todayTasks.filter(t => (t.priority || 'medium') === p);
-      document.getElementById(`cnt-${p}`).textContent = `${items.length}`;
-      document.getElementById(`list-${p}`).innerHTML = items.length ? items.map(t => cardHTML(t, false)).join('') : `<div style="font-size:12px; color:#555; padding:8px; border:1px dashed #333; border-radius:6px; text-align:center;">${T.emptyList}</div>`;
-    });
+    const isTimeView = (state.offViewMode || 'time') === 'time';
+    document.getElementById('btn-off-view-time').classList.toggle('active', isTimeView);
+    document.getElementById('btn-off-view-prio').classList.toggle('active', !isTimeView);
+    document.getElementById('view-off-time').classList.toggle('hidden', !isTimeView);
+    document.getElementById('view-off-prio').classList.toggle('hidden', isTimeView);
+
+    if (isTimeView) {
+      const pOrder = { big: 0, medium: 1, small: 2 };
+      const timeSortFn = (a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        const pa = pOrder[a.priority || 'medium'] ?? 1;
+        const pb = pOrder[b.priority || 'medium'] ?? 1;
+        if (pa !== pb) return pa - pb;
+        return sortFn(a, b);
+      };
+      ['morning', 'afternoon', 'evening'].forEach(slot => {
+        const items = todayTasks.filter(t => (t.timeSlot || '') === slot).sort(timeSortFn);
+        document.getElementById(`cnt-time-${slot}`).textContent = `${items.length}`;
+        document.getElementById(`list-time-${slot}`).innerHTML = items.length
+          ? items.map(t => cardHTML(t, false)).join('')
+          : `<div style="font-size:12px; color:#555; padding:8px; border:1px dashed #333; border-radius:6px; text-align:center;">${T.emptyList}</div>`;
+      });
+      const unsetItems = todayTasks.filter(t => !['morning', 'afternoon', 'evening'].includes(t.timeSlot || '')).sort(timeSortFn);
+      document.getElementById('wrap-time-unset').classList.toggle('hidden', unsetItems.length === 0);
+      document.getElementById('cnt-time-unset').textContent = `${unsetItems.length}`;
+      document.getElementById('list-time-unset').innerHTML = unsetItems.map(t => cardHTML(t, false)).join('');
+    } else {
+      ['big', 'medium', 'small'].forEach(p => {
+        const items = todayTasks.filter(t => (t.priority || 'medium') === p);
+        document.getElementById(`cnt-${p}`).textContent = `${items.length}`;
+        document.getElementById(`list-${p}`).innerHTML = items.length ? items.map(t => cardHTML(t, false)).join('') : `<div style="font-size:12px; color:#555; padding:8px; border:1px dashed #333; border-radius:6px; text-align:center;">${T.emptyList}</div>`;
+      });
+    }
   } else {
     document.getElementById('list-work').innerHTML = activeModeTasks.length ? activeModeTasks.map(t => cardHTML(t, false)).join('') : `<div style="font-size:13px; color:#777; text-align:center; padding:24px 0;">[⚡ ${T.rtWorkBtn}]</div>`;
   }
@@ -1795,6 +2030,26 @@ else if (btn.id === 'btn-zoom') { cycleZoom(); }
     state.guideTexts['trans'] = document.getElementById('guide-txt-trans').value.trim();
     save(); closeModals(); render(); showToast('운영 가이드가 저장되었습니다.');
   }
+  else if (btn.id === 'btn-leave-today') {
+    const todayKey = getTodayDateKey();
+    if (!Array.isArray(state.leaveDates)) state.leaveDates = [];
+    pushHistory();
+    if (state.leaveDates.includes(todayKey)) {
+      state.leaveDates = state.leaveDates.filter(d => d !== todayKey);
+      state.mode = 'work';
+      state.lastAutoModeDate = todayKey;
+      save(); render();
+      showToast('💼 연차 해제! 근무일 15분 모드로 돌아갑니다.');
+    } else {
+      state.leaveDates.push(todayKey);
+      state.mode = 'off';
+      state.lastAutoModeDate = todayKey;
+      save(); render();
+      showToast('🏖️ 오늘 연차 적용! 휴무일 실행판(시간대별)으로 전환됩니다.');
+    }
+  }
+  else if (btn.id === 'btn-off-view-time') { state.offViewMode = 'time'; save(); render(); }
+  else if (btn.id === 'btn-off-view-prio') { state.offViewMode = 'priority'; save(); render(); }
   else if (btn.id === 'btn-mode-off') { state.mode = 'off'; state.lastAutoModeDate = getTodayDateKey(); save(); render(); }
   else if (btn.id === 'btn-mode-work') { state.mode = 'work'; state.lastAutoModeDate = getTodayDateKey(); save(); render(); }
   else if (btn.id === 'btn-add-annual') { document.getElementById('modal-annual-goal').classList.add('open'); }
@@ -1815,7 +2070,7 @@ else if (btn.id === 'btn-zoom') { cycleZoom(); }
     state.routines.work = rtDraft.work.map(s => s.trim()).filter(Boolean);
     state.routines.off = sortOffRoutineItems(rtDraft.off)
       .filter(item => item.text.trim())
-      .map(item => `[${item.prio}] ${item.text.trim()}`);
+      .map(formatOffRoutineItem);
     state.routines.chores = rtDraft.chores.map(s => s.trim()).filter(Boolean);
     save(); closeModals(); showToast('루틴 템플릿이 저장되었습니다.');
   }
@@ -1824,6 +2079,7 @@ else if (btn.id === 'btn-zoom') { cycleZoom(); }
     document.getElementById('edit-id').value = ''; document.getElementById('edit-title').value = '';
     document.getElementById('edit-status').value = 'today'; document.getElementById('edit-priority').value = 'medium';
     document.getElementById('edit-due').value = ''; document.getElementById('edit-cat').value = '';
+    document.getElementById('edit-time-slot').value = '';
     document.getElementById('edit-work-ess').checked = (state.mode === 'work');
     document.getElementById('modal-task').classList.add('open');
   }
@@ -1842,7 +2098,7 @@ else if (btn.id === 'btn-zoom') { cycleZoom(); }
       const inp = document.getElementById('rt-add-off-input');
       const val = inp.value.trim();
       if (!val) return;
-      rtDraft.off.push({ prio: btn.dataset.prio || 'Medium', text: val });
+      rtDraft.off.push({ prio: btn.dataset.prio || 'Medium', timeSlot: '', text: val });
       rtDraft.off = sortOffRoutineItems(rtDraft.off);
       inp.value = '';
       renderRoutineModalLists();
@@ -1871,6 +2127,31 @@ else if (btn.id === 'btn-zoom') { cycleZoom(); }
       const t = state.tasks.find(x => x.id === id);
       if (t) { pushHistory(); t.status = 'today'; t.priority = btn.dataset.prio; save(); render(); showToast('이동 완료'); }
     }
+    else if (act === 'to-routine') {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) {
+        document.getElementById('tr-task-id').value = t.id;
+        document.getElementById('tr-title').value = t.title;
+        document.getElementById('tr-add-work').checked = false;
+        document.getElementById('tr-add-off').checked = true;
+        const prioMap = { big: 'Big', medium: 'Medium', small: 'Small' };
+        document.getElementById('tr-off-prio').value = prioMap[t.priority] || 'Medium';
+        document.getElementById('tr-off-time').value = t.timeSlot || '';
+        document.getElementById('tr-remove-wh').checked = true;
+        document.getElementById('modal-to-routine').classList.add('open');
+      }
+    }
+    else if (act === 'cycle-time') {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) {
+        pushHistory();
+        const cur = TIME_SLOT_META[t.timeSlot || ''] || TIME_SLOT_META[''];
+        t.timeSlot = cur.next;
+        const nxt = TIME_SLOT_META[t.timeSlot || ''] || TIME_SLOT_META[''];
+        save(); render();
+        showToast(`시간대 변경: ${nxt.label}`);
+      }
+    }
     else if (act === 'to-wh') {
       const t = state.tasks.find(x => x.id === id);
       if (t) { pushHistory(); t.status = 'warehouse'; save(); render(); }
@@ -1883,6 +2164,7 @@ else if (btn.id === 'btn-zoom') { cycleZoom(); }
         document.getElementById('edit-id').value = t.id; document.getElementById('edit-title').value = t.title;
         document.getElementById('edit-status').value = t.status; document.getElementById('edit-priority').value = t.priority || 'medium';
         document.getElementById('edit-due').value = t.dueDate || ''; document.getElementById('edit-cat').value = t.category || '';
+        document.getElementById('edit-time-slot').value = t.timeSlot || '';
         document.getElementById('edit-work-ess').checked = !!t.workEssential;
         document.getElementById('modal-task').classList.add('open');
       }
@@ -2018,6 +2300,12 @@ document.addEventListener('change', (e) => {
       renderRoutineModalLists();
     }
   }
+  else if (el.dataset.rtTime !== undefined) {
+    const idx = Number(el.dataset.rtTime);
+    if (rtDraft.off[idx]) {
+      rtDraft.off[idx].timeSlot = el.value;
+    }
+  }
   else if (el.id === 'pattern-select') { state.pattern = el.value; save(); render(); }
   else if (el.id === 'urgent-days-select') {
     if (el.value === 'custom') {
@@ -2063,13 +2351,66 @@ document.getElementById('wh-form').addEventListener('submit', (e) => {
   save(); render();
 });
 
+document.getElementById('form-to-routine').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const taskId = document.getElementById('tr-task-id').value;
+  const title = document.getElementById('tr-title').value.trim();
+  const addWork = document.getElementById('tr-add-work').checked;
+  const addOff = document.getElementById('tr-add-off').checked;
+  const offPrio = document.getElementById('tr-off-prio').value || 'Medium';
+  const offTime = document.getElementById('tr-off-time').value || '';
+  const removeWh = document.getElementById('tr-remove-wh').checked;
+
+  if (!title) return;
+  if (!addWork && !addOff) {
+    showToast('근무일 또는 휴무일 루틴 중 하나 이상 선택해주세요.');
+    return;
+  }
+
+  pushHistory();
+  if (!state.routines) state.routines = { work: [], off: [], chores: [] };
+  if (!Array.isArray(state.routines.work)) state.routines.work = [];
+  if (!Array.isArray(state.routines.off)) state.routines.off = [];
+
+  const addedTargets = [];
+  if (addWork) {
+    if (!state.routines.work.some(s => String(s).trim() === title)) {
+      state.routines.work.push(title);
+      addedTargets.push('근무일');
+    }
+  }
+  if (addOff) {
+    const parsedOff = state.routines.off.map(parseOffRoutineItem);
+    if (!parsedOff.some(item => item.text === title)) {
+      parsedOff.push({ prio: offPrio, timeSlot: offTime, text: title });
+      state.routines.off = sortOffRoutineItems(parsedOff).map(formatOffRoutineItem);
+      const tLabel = offTime ? `·${(TIME_SLOT_META[offTime] || {}).label}` : '';
+      addedTargets.push(`휴무일(${offPrio}${tLabel})`);
+    }
+  }
+
+  if (removeWh && taskId) {
+    state.tasks = state.tasks.filter(t => t.id !== taskId);
+  }
+
+  save();
+  closeModals();
+  render();
+
+  if (addedTargets.length) {
+    showToast(`🔁 ${addedTargets.join(' + ')} 루틴에 등록되었습니다.`);
+  } else {
+    showToast('이미 동일한 루틴이 등록되어 있습니다.');
+  }
+});
+
 document.getElementById('form-task').addEventListener('submit', (e) => {
   e.preventDefault();
   const id = document.getElementById('edit-id').value;
   const obj = {
     title: document.getElementById('edit-title').value.trim(), status: document.getElementById('edit-status').value,
     priority: document.getElementById('edit-priority').value, dueDate: document.getElementById('edit-due').value,
-    category: document.getElementById('edit-cat').value, workEssential: document.getElementById('edit-work-ess').checked
+    category: document.getElementById('edit-cat').value, timeSlot: document.getElementById('edit-time-slot').value, workEssential: document.getElementById('edit-work-ess').checked
   };
   pushHistory();
   if (id) { const idx = state.tasks.findIndex(x => x.id === id); if (idx > -1) state.tasks[idx] = { ...state.tasks[idx], ...obj }; }
@@ -2093,18 +2434,15 @@ document.getElementById('form-weekly-goal').addEventListener('submit', (e) => {
 
 function addRoutine(type) {
   let cnt = 0;
-  let list = state.routines[type] || [];
+  const rawList = state.routines[type] || [];
+  const parsedList = (type === 'off')
+    ? sortOffRoutineItems(rawList.map(parseOffRoutineItem))
+    : rawList.map(raw => {
+        const p = parseOffRoutineItem(raw);
+        return { prio: type === 'work' ? 'medium' : p.prio, timeSlot: p.timeSlot, text: type === 'work' ? String(raw || '').trim() : p.text };
+      });
 
-  // 휴무일 루틴은 추가 시 중요도(Big -> Medium -> Small) 순으로 그룹핑 정렬
-  if (type === 'off') {
-    list = sortOffRoutineItems(list.map(parseOffRoutineItem))
-      .map(item => `[${item.prio}] ${item.text}`);
-  }
-
-  const toAdd = list.filter(raw => {
-    let title = raw.replace(/^\[(Big|Medium|Small)\]\s*/, '').trim();
-    return !state.tasks.some(t => t.status === 'today' && t.title === title && !t.done);
-  });
+  const toAdd = parsedList.filter(item => item.text && !state.tasks.some(t => t.status === 'today' && t.title === item.text && !t.done));
 
   if (toAdd.length === 0) {
     showToast('이미 모든 루틴이 추가되어 있습니다.');
@@ -2112,15 +2450,19 @@ function addRoutine(type) {
   }
 
   pushHistory();
-  list.forEach((raw, i) => {
-    let prio = 'medium', title = raw;
-    if (raw.startsWith('[Big]')) { prio = 'big'; title = raw.replace('[Big]', '').trim(); }
-    else if (raw.startsWith('[Medium]')) { prio = 'medium'; title = raw.replace('[Medium]', '').trim(); }
-    else if (raw.startsWith('[Small]')) { prio = 'small'; title = raw.replace('[Small]', '').trim(); }
-    if (!state.tasks.some(t => t.status === 'today' && t.title === title && !t.done)) {
-      state.tasks.push({ id: 't_' + Date.now() + '_' + i, title, status: 'today', priority: prio, dueDate: '', category: type === 'chores' ? T.catChore : '', workEssential: type === 'work', done: false });
-      cnt++;
-    }
+  toAdd.forEach((item, i) => {
+    state.tasks.push({
+      id: 't_' + Date.now() + '_' + i,
+      title: item.text,
+      status: 'today',
+      priority: (item.prio || 'Medium').toLowerCase(),
+      timeSlot: item.timeSlot || '',
+      dueDate: '',
+      category: type === 'chores' ? T.catChore : '',
+      workEssential: type === 'work',
+      done: false
+    });
+    cnt++;
   });
   save(); render(); showToast(`${cnt}개 루틴이 추가되었습니다. (Ctrl+Z로 취소 가능)`);
 }
@@ -2177,7 +2519,7 @@ function syncAutoDailyRoutine() {
   if (!state.routines) return false;
   if (!Array.isArray(state.tasks)) state.tasks = [];
 
-  const isWork = isWorkDayForDate(new Date());
+  const isWork = isEffectiveWorkDay(new Date());
   const rawList = isWork ? (state.routines.work || []) : (state.routines.off || []);
 
   // '오늘 실행판'에 이미 있는 미완료 할 일 제목 목록 (중복 등록 방지)
@@ -2191,6 +2533,7 @@ function syncAutoDailyRoutine() {
   rawList.forEach((raw, idx) => {
     let title = '';
     let priority = 'medium';
+    let timeSlot = '';
 
     if (isWork) {
       title = String(raw || '').trim();
@@ -2198,6 +2541,7 @@ function syncAutoDailyRoutine() {
       const parsed = parseOffRoutineItem(raw);
       title = parsed.text;
       priority = (parsed.prio || 'Medium').toLowerCase();
+      timeSlot = parsed.timeSlot || '';
     }
 
     if (!title || existingTitles.has(title)) return;
@@ -2207,6 +2551,7 @@ function syncAutoDailyRoutine() {
       title,
       status: 'today',
       priority,
+      timeSlot,
       dueDate: '',
       category: isWork ? '근무루틴' : '휴무루틴',
       workEssential: isWork,
