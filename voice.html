@@ -119,7 +119,7 @@
   </div>
 
   <div class="editor-wrap">
-    <textarea id="transcript" placeholder="말한 내용이 여기에 실시간으로 입력됩니다. 오타가 있으면 직접 수정 후 저장할 수 있습니다."></textarea>
+    <textarea id="transcript" placeholder="말한 내용이 여기에 입력됩니다. 오타가 있으면 직접 수정 후 저장할 수 있습니다."></textarea>
     <button type="button" id="clear-btn" class="clear-btn">지우기</button>
   </div>
 
@@ -135,8 +135,8 @@
   <ul id="history-list"></ul>
 
   <script>
-    // 여기에 배포한 GAS 웹 앱 URL을 미리 넣어두면 기기마다 다시 입력할 필요가 없습니다.
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/library/d/1xHoRpotqsst0WskgsdK5E19RlQRwab1ZD8iCSSlas-XT2FUVJhx3KFt6/1";
+    // 해결한 GAS 웹 앱 URL(/exec)을 여기에 넣어두면 새 기기에서도 다시 입력할 필요가 없습니다.
+    const DEFAULT_GAS_URL = "";
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const startBtn = document.getElementById("start-btn");
@@ -154,9 +154,11 @@
     const saveUrlBtn = document.getElementById("save-url-btn");
     const clearHistBtn = document.getElementById("clear-hist-btn");
 
-    let gasUrl = localStorage.getItem("shift_voice_gas_url") || DEFAULT_GAS_URL;
+    let gasUrl = (localStorage.getItem("shift_voice_gas_url") || DEFAULT_GAS_URL).trim();
     let history = JSON.parse(localStorage.getItem("shift_voice_history") || "[]");
     let isRecording = false;
+    let skipOnEndUpdate = false;
+    let hasSpeechError = false;
     let baseText = "";
     let sessionFinal = "";
     let recognition = null;
@@ -190,6 +192,21 @@
       statusEl.className = type;
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function resetRecordButtons() {
+      isRecording = false;
+      startBtn.disabled = false;
+      startBtn.classList.remove("recording");
+      startBtn.textContent = "🎙️ 녹음 시작";
+      stopBtn.disabled = true;
+    }
+
     function renderHistory() {
       if (!history.length) {
         historyListEl.innerHTML = `<li style="color:#666; text-align:center;">아직 전송한 기록이 없습니다.</li>`;
@@ -201,9 +218,9 @@
             <span class="${item.target === "memo" ? "badge-memo" : "badge-wh"}">
               ${item.target === "memo" ? "📝 스케줄 메모" : "📥 이번주 창고"}
             </span>
-            <span>${item.time}</span>
+            <span>${escapeHtml(item.time)}</span>
           </div>
-          <div>${item.text.replace(/</g, "&lt;")}</div>
+          <div>${escapeHtml(item.text)}</div>
         </li>
       `).join("");
     }
@@ -214,20 +231,28 @@
     } else {
       recognition = new SpeechRecognition();
       recognition.lang = "ko-KR";
-      recognition.continuous = true;
+      // 안드로이드 크롬 문구 중복 입력 방지를 위해 단일 발화 모드 사용
+      recognition.continuous = false;
       recognition.interimResults = true;
 
       startBtn.onclick = () => {
         if (isRecording) return;
         baseText = transcriptEl.value.trim();
         sessionFinal = "";
+        skipOnEndUpdate = false;
+        hasSpeechError = false;
         isRecording = true;
         startBtn.disabled = true;
         startBtn.classList.add("recording");
         startBtn.textContent = "🎙️ 듣는 중...";
         stopBtn.disabled = false;
-        setStatus("말씀이 끝나면 [녹음 종료] 또는 바로 저장 버튼을 누르세요.", "recording");
-        try { recognition.start(); } catch (e) {}
+        setStatus("말씀해 주세요. 이어서 말하려면 녹음이 끝난 뒤 다시 누르세요.", "recording");
+        try {
+          recognition.start();
+        } catch (e) {
+          resetRecordButtons();
+          setStatus(`음성 인식 시작 오류: ${e.message}`);
+        }
       };
 
       stopBtn.onclick = () => {
@@ -239,58 +264,61 @@
         let finalPart = "";
         let interimPart = "";
         for (let i = 0; i < e.results.length; i++) {
-          const text = e.results[i][0].transcript;
-          if (e.results[i].isFinal) finalPart += text + " ";
-          else interimPart += text;
+          const text = e.results[i][0].transcript.trim();
+          if (!text) continue;
+          if (e.results[i].isFinal) {
+            if (finalPart && text.startsWith(finalPart)) {
+              finalPart = text;
+            } else if (!finalPart || !finalPart.endsWith(text)) {
+              finalPart = [finalPart, text].filter(Boolean).join(" ");
+            }
+          } else {
+            interimPart = [interimPart, text].filter(Boolean).join(" ");
+          }
         }
-        sessionFinal = finalPart.trim();
-        transcriptEl.value = [baseText, sessionFinal, interimPart.trim()].filter(Boolean).join(" ");
+        sessionFinal = finalPart;
+        transcriptEl.value = [baseText, sessionFinal, interimPart].filter(Boolean).join(" ");
       };
 
       recognition.onend = () => {
-        if (sessionFinal) {
+        if (!skipOnEndUpdate && sessionFinal) {
           baseText = [baseText, sessionFinal].filter(Boolean).join(" ");
           sessionFinal = "";
           transcriptEl.value = baseText;
         }
-        if (isRecording) {
-          setTimeout(() => {
-            if (isRecording) {
-              try { recognition.start(); } catch (e) {}
-            }
-          }, 150);
-          return;
+        resetRecordButtons();
+        if (!skipOnEndUpdate && !hasSpeechError) {
+          setStatus("녹음이 종료되었습니다. 저장할 위치를 선택하세요.");
         }
-        startBtn.disabled = false;
-        startBtn.classList.remove("recording");
-        startBtn.textContent = "🎙️ 녹음 시작";
-        stopBtn.disabled = true;
-        setStatus("녹음이 종료되었습니다. 저장할 위치를 선택하세요.");
+        skipOnEndUpdate = false;
       };
 
       recognition.onerror = (e) => {
-        if (e.error === "no-speech" && isRecording) return;
-        isRecording = false;
-        startBtn.disabled = false;
-        startBtn.classList.remove("recording");
-        startBtn.textContent = "🎙️ 녹음 시작";
-        stopBtn.disabled = true;
+        hasSpeechError = true;
+        resetRecordButtons();
+        if (skipOnEndUpdate && e.error === "aborted") return;
+        if (e.error === "no-speech") {
+          setStatus("감지된 음성이 없습니다. 다시 녹음 시작을 눌러 말씀해 주세요.");
+          return;
+        }
         setStatus(`음성 인식 오류: ${e.error}`);
       };
     }
 
     async function sendToOS(target) {
       if (isRecording && recognition) {
+        skipOnEndUpdate = true;
         isRecording = false;
         try { recognition.stop(); } catch (e) {}
       }
 
       const text = transcriptEl.value.trim();
+      const url = gasUrl.trim();
       if (!text) {
         setStatus("저장할 내용을 먼저 입력하거나 녹음해 주세요.");
         return;
       }
-      if (!gasUrl) {
+      if (!url) {
         settingsBox.classList.add("open");
         setStatus("먼저 우측 상단 ⚙️에서 GAS 웹 앱 URL을 저장해 주세요.");
         return;
@@ -301,11 +329,12 @@
       setStatus("스케줄 OS로 전송 중...");
 
       try {
-        const res = await fetch(gasUrl, {
+        const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ text, target })
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "저장 실패");
 
@@ -338,4 +367,3 @@
   </script>
 </body>
 </html>
-
